@@ -1,0 +1,14 @@
+{
+  "id": "karthickbalaje/asking-vs-adding-a-stage-reproduce-tables",
+  "title": "Asking vs Adding a Stage: reproduce tables",
+  "code_file": "asking-vs-adding-a-stage.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

@@ -1,0 +1,31 @@
+instance_id,gold_resolved,agent_resolved,seconds,tool_calls,llm_calls,patch_lines,error,trace
+fastapi_11194,True,True,360.4,28,32,190,,/kaggle/working/results/traces/trace_fastapi_11194.json
+fastapi_13537,True,True,206.7,17,19,22,,/kaggle/working/results/traces/trace_fastapi_13537.json
+fastapi_13920,True,False,252.0,19,21,41,,/kaggle/working/results/traces/trace_fastapi_13920.json
+fastapi_14458,True,True,329.4,16,20,31,,/kaggle/working/results/traces/trace_fastapi_14458.json
+fastapi_14479,True,False,111.9,12,14,12,,/kaggle/working/results/traces/trace_fastapi_14479.json
+fastapi_14986,True,False,372.1,26,28,34,,/kaggle/working/results/traces/trace_fastapi_14986.json
+fastapi_9555,True,True,190.9,15,19,41,,/kaggle/working/results/traces/trace_fastapi_9555.json
+rich_2725,True,True,249.7,17,21,13,,/kaggle/working/results/traces/trace_rich_2725.json
+rich_2943,True,True,133.9,26,28,13,,/kaggle/working/results/traces/trace_rich_2943.json
+rich_3043,True,True,384.7,28,30,19,,/kaggle/working/results/traces/trace_rich_3043.json
+rich_3472,True,False,483.7,28,35,0,,/kaggle/working/results/traces/trace_rich_3472.json
+rich_3506,True,False,483.4,17,17,24,Agent exceeded session timeout (8.0 min),/kaggle/working/results/traces/trace_rich_3506.json
+rich_3772,True,False,232.4,28,31,0,Agent exceeded tool call budget (28 calls),/kaggle/working/results/traces/trace_rich_3772.json
+rich_3777,True,False,229.3,28,32,0,,/kaggle/working/results/traces/trace_rich_3777.json
+rich_3905,True,True,91.5,13,16,18,,/kaggle/working/results/traces/trace_rich_3905.json
+fastapi_14306,True,False,239.9,28,30,0,Agent exceeded tool call budget (28 calls),/kaggle/working/results/traces/trace_fastapi_14306.json
+fastapi_14786,True,True,60.2,11,13,10,,/kaggle/working/results/traces/trace_fastapi_14786.json
+fastapi_14794,True,True,135.9,12,14,21,,/kaggle/working/results/traces/trace_fastapi_14794.json
+fastapi_15280,True,False,481.6,28,29,0,Agent exceeded session timeout (8.0 min),/kaggle/working/results/traces/trace_fastapi_15280.json
+fastapi_15589,True,True,429.2,28,34,81,,/kaggle/working/results/traces/trace_fastapi_15589.json
+fastapi_9753,True,False,485.8,16,29,51,Agent exceeded session timeout (8.0 min),/kaggle/working/results/traces/trace_fastapi_9753.json
+rich_3180,True,False,483.6,13,13,29,Agent exceeded session timeout (8.0 min),/kaggle/working/results/traces/trace_rich_3180.json
+rich_3278,True,True,276.1,11,13,13,,/kaggle/working/results/traces/trace_rich_3278.json
+rich_3454,True,True,166.1,16,19,12,,/kaggle/working/results/traces/trace_rich_3454.json
+rich_3518,True,True,116.6,17,20,13,,/kaggle/working/results/traces/trace_rich_3518.json
+rich_3675,True,False,221.0,27,30,19,,/kaggle/working/results/traces/trace_rich_3675.json
+rich_3942,True,False,481.0,28,29,0,Agent exceeded session timeout (8.0 min),/kaggle/working/results/traces/trace_rich_3942.json
+rich_3953,True,False,483.4,21,21,33,Agent exceeded session timeout (8.0 min),/kaggle/working/results/traces/trace_rich_3953.json
+rich_4076,True,False,480.9,28,29,0,Agent exceeded session timeout (8.0 min),/kaggle/working/results/traces/trace_rich_4076.json
+rich_4077,True,True,218.4,27,31,13,,/kaggle/working/results/traces/trace_rich_4077.json

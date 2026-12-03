@@ -1,0 +1,386 @@
+<title>Gemma Agent Experiment Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: same system as the field guide; one column: results table, three wide diagrams, then the GPU budget and two history sections. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#17202b; --muted:#5a6676; --line:#d9dee6;
+  --accent:#1d5fd1; --accent-soft:#e6eefc;
+  --add:#1a7f45; --add-soft:#e3f4ea; --del:#b4322a; --del-soft:#fbe7e5; --warn:#9a6200; --warn-soft:#fdf3dc;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --surface:#161d26; --fg:#e4e9f0; --muted:#98a4b3; --line:#2a3440;
+  --accent:#7aa7ff; --accent-soft:#1a2740;
+  --add:#5cc98a; --add-soft:#13291d; --del:#f08a80; --del-soft:#331a18; --warn:#e6b450; --warn-soft:#2e2412; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#161d26; --fg:#e4e9f0; --muted:#98a4b3; --line:#2a3440;
+  --accent:#7aa7ff; --accent-soft:#1a2740;
+  --add:#5cc98a; --add-soft:#13291d; --del:#f08a80; --del-soft:#331a18; --warn:#e6b450; --warn-soft:#2e2412; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 72px}
+h1,h2{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,4.6vw,2.9rem);letter-spacing:-.02em}
+h2{font-size:1.55rem;margin-bottom:10px}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+p{margin:0 0 14px;max-width:70ch}
+.lede{font-size:1.15rem;color:var(--muted);max-width:62ch;margin-top:12px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+section{margin-top:52px}
+figure{margin:18px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 16px 14px}
+figure .scroll{overflow-x:auto}
+figure svg{display:block;width:100%;height:auto;min-width:700px;color:var(--fg)}
+figure svg.wide{min-width:900px}
+figcaption{font-size:14.5px;color:var(--muted);margin-top:12px;max-width:78ch}
+figcaption b{color:var(--fg)}
+.table-wrap{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td:first-child{font-family:var(--mono);font-weight:600;white-space:nowrap}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.group td{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);font-weight:600;padding-block:6px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:14px 0 0;font-size:15.5px}
+dt{font-family:var(--mono);font-weight:600}
+dd{margin:0}
+@media (max-width:560px){dl{grid-template-columns:minmax(0,1fr)} dd{margin-bottom:8px}}
+.bars{display:grid;gap:8px;margin:14px 0;max-width:680px}
+.bar{display:grid;grid-template-columns:200px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:15px}
+@media (max-width:560px){.bar{grid-template-columns:minmax(0,1fr) 70px}.bar .track{grid-column:1/-1;grid-row:2}}
+.track{position:relative;height:16px;background:var(--bg);border:1px solid var(--line);border-radius:3px;overflow:hidden;display:flex}
+.track .cap{position:absolute;top:-1px;bottom:-1px;width:0;border-left:2px dashed var(--del)}
+.seg{height:100%}
+.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--muted)}
+.pill{display:inline-block;font-family:var(--mono);font-size:11.5px;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.hi{background:var(--add-soft);color:var(--add)} .md{background:var(--warn-soft);color:var(--warn)}
+h3{font-family:var(--display);font-size:1.15rem;margin:22px 0 8px}
+.callout{border-left:3px solid var(--warn);background:var(--warn-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:18px 0;font-size:16px}
+.callout b:first-child{display:block;font-family:var(--display)}
+.callout.stop{border-color:var(--del);background:var(--del-soft)}
+.ok{background:var(--add-soft);color:var(--add)} .no{background:var(--del-soft);color:var(--del)} .mid{background:var(--warn-soft);color:var(--warn)} .dg{background:var(--accent-soft);color:var(--accent)}
+ul.facts{margin:10px 0 0;padding-left:20px;max-width:72ch}
+ul.facts li{margin-bottom:8px}
+/* timeline chips */
+svg .ck{fill:var(--add-soft);stroke:var(--add);stroke-width:2}
+svg .cn{fill:var(--surface);stroke:var(--del);stroke-width:1.5}
+svg .cd{fill:var(--surface);stroke:var(--accent);stroke-width:1.5}
+svg .cp{fill:var(--surface);stroke:var(--warn);stroke-width:1.5;stroke-dasharray:5 4}
+svg .cg{fill:var(--surface);stroke:currentColor;stroke-opacity:.45;stroke-width:1.2}
+svg .tk{fill:var(--add)} svg .tn{fill:var(--del)} svg .td{fill:var(--accent)} svg .tp{fill:var(--warn)}
+</style>
+
+<div class="wrap">
+<header>
+  <p class="kicker">Gemma 4 Developer Agent · Plan and results · updated Nov 21, 2026</p>
+  <h1>The experiments, as pictures</h1>
+  <p class="lede">Five weeks of one-change-at-a-time tests on a Gemma 4 coding agent. Experiments closed on Nov 21; final picks are E10 (31B) and S0 (E4B). Below: every run and what it decided, the timeline, the loop and rule behind each decision, and where the GPU hours went. Full records: <code>docs/superpowers/specs/2026-10-18-experiment-plan-design.md</code> and <code>docs/knowledge-wrap.md</code>.</p>
+
+  <h3>Every run so far</h3>
+  <p>"Practice" is solved bugs out of our fixed 30 practice bugs. "LB" is the public leaderboard score on 58 hidden bugs (one submission a day). Identical runs flip about 3 practice bugs, and an identical zip can move 1 to 4 leaderboard bugs, so small differences are noise.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Run</th><th>What changed</th><th>Practice</th><th>LB</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="5">Main track · Gemma 4 31B</td></tr>
+      <tr><td>E0</td><td>Nothing: same agent run twice</td><td class="num">11 · 12</td><td class="num">0.12</td><td><span class="pill dg">noise</span> 3 bugs flip by luck</td></tr>
+      <tr><td>E2</td><td>Output limit 16,384 → 8,192</td><td class="num">13</td><td class="num">0.12</td><td><span class="pill ok">kept</span> context crashes 4 → 0</td></tr>
+      <tr><td>E1</td><td>Thinking budget 4,096 → 2,048</td><td class="num">12</td><td class="num">–</td><td><span class="pill no">not kept</span> time goes to many steps, not long thoughts</td></tr>
+      <tr><td>E3 · E3.1</td><td>Rewritten prompts ("edit early")</td><td class="num">14 · 15</td><td class="num">–</td><td><span class="pill no">not kept</span> rules followed literally, solves flat</td></tr>
+      <tr><td>ORACLE</td><td>Correct files given as hints</td><td class="num">14 · 13</td><td class="num">–</td><td><span class="pill dg">diagnostic</span> finding the file is not the bottleneck</td></tr>
+      <tr><td>E5 · E5b</td><td>File-finder agent, then fixer</td><td class="num">10 · 12</td><td class="num">–</td><td><span class="pill no">worse</span> the finder used the time</td></tr>
+      <tr><td>Held-out 41</td><td>E2, E3.1, E5b, ORACLE on 41 new bugs</td><td class="num">14 · 13 · 10 · 12 /41</td><td class="num">–</td><td><span class="pill dg">checked</span> E2 holds; the finder claim did not replicate</td></tr>
+      <tr><td>E7</td><td>Budget 8 min, 28 calls, 240 s per command</td><td class="num">15</td><td class="num">0.18</td><td><span class="pill ok">kept</span> fewer never-edited bugs (9-12 → 5)</td></tr>
+      <tr><td>E8</td><td>Graph tools removed</td><td class="num">14</td><td class="num">0.17</td><td><span class="pill ok">kept</span> safer (no parser freeze) and faster</td></tr>
+      <tr><td>E9 · E9b</td><td>"Finish" skill; check before submitting</td><td class="num">– · 13</td><td class="num">–</td><td><span class="pill no">not kept</span> skill never loaded; check did not help</td></tr>
+      <tr><td>L0</td><td>Can we LoRA-train 31B on Kaggle?</td><td class="num">–</td><td class="num">–</td><td><span class="pill no">closed</span> 36 h per training pass, too slow</td></tr>
+      <tr><td>E10</td><td>Serve without placeholder adapters</td><td class="num">16</td><td class="num">0.17 · 0.13</td><td><span class="pill ok">kept</span> 18% faster per step; final 31B agent</td></tr>
+      <tr><td>E11</td><td>Hide old thinking from the history</td><td class="num">9</td><td class="num">–</td><td><span class="pill no">rejected</span> it turned thinking off</td></tr>
+      <tr class="group"><td colspan="5">Small-model track · Gemma 4 E4B ($10,000 prize)</td></tr>
+      <tr><td>S0</td><td>E8's settings on E4B</td><td class="num">5</td><td class="num">0.05</td><td><span class="pill ok">final E4B</span> fast and wrong; nothing beat it</td></tr>
+      <tr><td>S0b</td><td>Prompt: "do not submit while your test fails"</td><td class="num">5</td><td class="num">–</td><td><span class="pill no">not kept</span> the rule was ignored</td></tr>
+      <tr><td>S2</td><td>Fixer, then a verify-and-fix agent</td><td class="num">3</td><td class="num">–</td><td><span class="pill no">worse</span> sees the failing test, cannot repair it</td></tr>
+      <tr><td>S1</td><td>LoRA trained on 31B's runs (1,444 turns)</td><td class="num">6</td><td class="num">–</td><td><span class="pill no">not kept</span> net +1 (needed +3), loops, 3× slower</td></tr>
+      <tr><td>L1</td><td>CPU only: can plain search find the file?</td><td class="num">–</td><td class="num">–</td><td><span class="pill dg">diagnostic</span> E4B's own first pick (19/30) beats search (11)</td></tr>
+      <tr><td>S4</td><td>Google's sampling (temperature 1.0, top_k 64)</td><td class="num">–</td><td class="num">mean 0.037</td><td><span class="pill no">not kept</span> 3 draws each: tied with S0's 0.037</td></tr>
+      <tr><td>S1v2</td><td>LoRA done properly: 31B's passing runs on our projects</td><td class="num">loop check</td><td class="num">–</td><td><span class="pill no">rejected</span> 6 of 8 bugs hit a limit; 2.2× slower per step</td></tr>
+      <tr><td>S5</td><td>Thinking budget 4,096 → 8,192</td><td class="num">4</td><td class="num">–</td><td><span class="pill no">not kept</span> net -1; extra room barely used</td></tr>
+      <tr><td>S6</td><td>Thinking off</td><td class="num">4</td><td class="num">–</td><td><span class="pill no">not kept</span> net -1; no faster</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>For scale: the public leaderboard's top score is 0.29, and 96 teams tie at 0.22. Re-runs of public set-ups show most of that is lucky draws; the most-run public set-up averages 0.17 over 10 draws, where our E7, E8 and E10 sit.</p>
+</header>
+
+<section>
+  <p class="kicker">Diagram 1 · The order</p>
+  <h2>The whole timeline, Oct 18 to Dec 2</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="wide" viewBox="0 0 1200 610" role="img" aria-label="Timeline in five rows. October, main track: E0 noise, E2 kept, E1 not kept, E3 and E3.1 not kept, ORACLE diagnostic, E5 and E5b worse, held-out 41 check, paper sent Oct 31. November, budget and harness: E7 kept, E8 kept, E9 and E9b not kept, E10 kept as the final 31B agent, E11 rejected, E12 only in spare slots. LoRA attempts: L0 closed, S1 not kept, S1v2 rejected. Small model: S0 baseline and final pick, S0b and S2 not kept, L1 diagnostic, S4 not kept, S3 dropped, S5 and S6 not kept. Closing: last tests Nov 21, daily submissions, team merger deadline Nov 25, finals Dec 2.">
+      <!-- axis: x = 190 + 22 * days since Oct 18 -->
+      <g font-family="JetBrains Mono, monospace" font-size="11" fill="currentColor" text-anchor="middle" letter-spacing=".05em">
+        <text x="190" y="20" opacity=".65">OCT 18</text><text x="344" y="20" opacity=".65">OCT 25</text><text x="498" y="20" opacity=".65">NOV 1</text>
+        <text x="652" y="20" opacity=".65">NOV 8</text><text x="806" y="20" opacity=".65">NOV 15</text>
+        <text x="960" y="20" fill="var(--accent)" font-weight="600">NOV 21 CLOSED</text><text x="1114" y="20" opacity=".65">NOV 29</text><text x="1172" y="20" fill="var(--del)" font-weight="600">DEC 2</text>
+      </g>
+      <line x1="190" y1="30" x2="1180" y2="30" stroke="currentColor" stroke-opacity=".5"/>
+      <g stroke="currentColor" stroke-opacity=".5">
+        <line x1="190" y1="26" x2="190" y2="34"/><line x1="344" y1="26" x2="344" y2="34"/><line x1="498" y1="26" x2="498" y2="34"/><line x1="652" y1="26" x2="652" y2="34"/>
+        <line x1="960" y1="26" x2="960" y2="34"/><line x1="1114" y1="26" x2="1114" y2="34"/><line x1="1180" y1="26" x2="1180" y2="34"/>
+      </g>
+      <line x1="938" y1="30" x2="938" y2="540" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 4" stroke-opacity=".7"/>
+
+      <!-- row labels -->
+      <g font-family="JetBrains Mono, monospace" font-size="11" fill="currentColor">
+        <text x="10" y="64" font-weight="600">MAIN TRACK · 31B</text><text x="10" y="80" opacity=".7">prompts and structure</text><text x="10" y="96" fill="var(--accent)">Oct 18 – Oct 31</text>
+        <text x="10" y="166" font-weight="600">MAIN TRACK · 31B</text><text x="10" y="182" opacity=".7">budget and harness</text><text x="10" y="198" fill="var(--accent)">Nov 4 – Nov 13</text>
+        <text x="10" y="268" font-weight="600">LoRA TRAINING</text><text x="10" y="284" opacity=".7">L0 · S1 · S1v2</text><text x="10" y="300" fill="var(--accent)">Nov 8 – Nov 22</text>
+        <text x="10" y="370" font-weight="600">SMALL MODEL · E4B</text><text x="10" y="386" opacity=".7">S0 to S4</text><text x="10" y="402" fill="var(--accent)">Nov 9 – Dec 1</text>
+        <text x="10" y="472" font-weight="600">CLOSING</text><text x="10" y="488" opacity=".7">tests and submissions</text><text x="10" y="504" fill="var(--accent)">Nov 14 – Dec 2</text>
+      </g>
+
+      <!-- date bars (true dates) -->
+      <g fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1">
+        <rect x="190" y="50" width="990" height="8" rx="4" fill="none" stroke="currentColor" stroke-opacity=".15"/>
+        <rect x="190" y="152" width="990" height="8" rx="4" fill="none" stroke="currentColor" stroke-opacity=".15"/>
+        <rect x="190" y="254" width="990" height="8" rx="4" fill="none" stroke="currentColor" stroke-opacity=".15"/>
+        <rect x="190" y="356" width="990" height="8" rx="4" fill="none" stroke="currentColor" stroke-opacity=".15"/>
+        <rect x="190" y="458" width="990" height="8" rx="4" fill="none" stroke="currentColor" stroke-opacity=".15"/>
+        <rect x="190" y="50" width="286" height="8" rx="4"/>
+        <rect x="564" y="152" width="198" height="8" rx="4"/>
+        <rect x="652" y="254" width="308" height="8" rx="4"/>
+        <rect x="674" y="356" width="484" height="8" rx="4"/>
+        <rect x="784" y="458" width="396" height="8" rx="4"/>
+      </g>
+      <path d="M1180,454 L1186,462 L1180,470 L1174,462 Z" fill="var(--del)"/>
+
+      <!-- chips: in order of running; 104 wide, step 110 -->
+      <g>
+        <rect class="cg" x="190" y="74" width="104" height="46" rx="7"/><rect class="ck" x="300" y="74" width="104" height="46" rx="7"/><rect class="cn" x="410" y="74" width="104" height="46" rx="7"/><rect class="cn" x="520" y="74" width="104" height="46" rx="7"/>
+        <rect class="cd" x="630" y="74" width="104" height="46" rx="7"/><rect class="cn" x="740" y="74" width="104" height="46" rx="7"/><rect class="cd" x="850" y="74" width="104" height="46" rx="7"/><rect class="cg" x="960" y="74" width="104" height="46" rx="7"/>
+
+        <rect class="ck" x="190" y="176" width="104" height="46" rx="7"/><rect class="ck" x="300" y="176" width="104" height="46" rx="7"/><rect class="cn" x="410" y="176" width="104" height="46" rx="7"/><rect class="ck" x="520" y="176" width="104" height="46" rx="7" stroke-width="3"/>
+        <rect class="cn" x="630" y="176" width="104" height="46" rx="7"/><rect class="cp" x="740" y="176" width="104" height="46" rx="7"/>
+
+        <rect class="cn" x="190" y="278" width="104" height="46" rx="7"/><rect class="cn" x="300" y="278" width="104" height="46" rx="7"/><rect class="cn" x="410" y="278" width="104" height="46" rx="7"/>
+
+        <rect class="cd" x="190" y="380" width="104" height="46" rx="7"/><rect class="cn" x="300" y="380" width="104" height="46" rx="7"/><rect class="cn" x="410" y="380" width="104" height="46" rx="7"/><rect class="cd" x="520" y="380" width="104" height="46" rx="7"/>
+        <rect class="cn" x="630" y="380" width="104" height="46" rx="7"/><rect class="cg" x="740" y="380" width="104" height="46" rx="7"/><rect class="cn" x="850" y="380" width="104" height="46" rx="7"/>
+
+        <rect class="cg" x="190" y="482" width="104" height="46" rx="7"/><rect class="cg" x="300" y="482" width="104" height="46" rx="7"/><rect class="cg" x="410" y="482" width="104" height="46" rx="7"/><rect class="cg" x="520" y="482" width="104" height="46" rx="7" stroke="var(--del)" stroke-opacity="1"/>
+      </g>
+      <g font-family="JetBrains Mono, monospace" text-anchor="middle" fill="currentColor">
+        <text x="242" y="93" font-size="12" font-weight="600">E0</text><text x="242" y="110" font-size="10" opacity=".75">noise: 3 flip</text>
+        <text x="352" y="93" font-size="12" font-weight="600" class="tk">E2</text><text x="352" y="110" font-size="10" opacity=".75">13 · crashes 0</text>
+        <text x="462" y="93" font-size="12" font-weight="600" class="tn">E1</text><text x="462" y="110" font-size="10" opacity=".75">12 · thinking</text>
+        <text x="572" y="93" font-size="12" font-weight="600" class="tn">E3 · E3.1</text><text x="572" y="110" font-size="10" opacity=".75">14 · 15 prompt</text>
+        <text x="682" y="93" font-size="12" font-weight="600" class="td">ORACLE</text><text x="682" y="110" font-size="10" opacity=".75">14 · 13 hints</text>
+        <text x="792" y="93" font-size="12" font-weight="600" class="tn">E5 · E5b</text><text x="792" y="110" font-size="10" opacity=".75">10 · 12 finder</text>
+        <text x="902" y="93" font-size="12" font-weight="600" class="td">Held-out 41</text><text x="902" y="110" font-size="10" opacity=".75">E2 holds</text>
+        <text x="1012" y="93" font-size="12" font-weight="600">Paper</text><text x="1012" y="110" font-size="10" opacity=".75">sent Oct 31</text>
+
+        <text x="242" y="195" font-size="12" font-weight="600" class="tk">E7 budget</text><text x="242" y="212" font-size="10" opacity=".75">15 · LB 0.18</text>
+        <text x="352" y="195" font-size="12" font-weight="600" class="tk">E8 no graph</text><text x="352" y="212" font-size="10" opacity=".75">14 · LB 0.17</text>
+        <text x="462" y="195" font-size="12" font-weight="600" class="tn">E9 · E9b</text><text x="462" y="212" font-size="10" opacity=".75">– · 13 finish</text>
+        <text x="572" y="195" font-size="12" font-weight="600" class="tk">E10 FINAL</text><text x="572" y="212" font-size="10" opacity=".75">16 · LB .17/.13</text>
+        <text x="682" y="195" font-size="12" font-weight="600" class="tn">E11</text><text x="682" y="212" font-size="10" opacity=".75">9 · no thinking</text>
+        <text x="792" y="195" font-size="12" font-weight="600" class="tp">E12</text><text x="792" y="212" font-size="10" opacity=".75">spare slots only</text>
+
+        <text x="242" y="297" font-size="12" font-weight="600" class="tn">L0 · 31B</text><text x="242" y="314" font-size="10" opacity=".75">36 h per pass</text>
+        <text x="352" y="297" font-size="12" font-weight="600" class="tn">S1 · E4B</text><text x="352" y="314" font-size="10" opacity=".75">6 · net +1</text>
+        <text x="462" y="297" font-size="12" font-weight="600" class="tn">S1v2 · E4B</text><text x="462" y="314" font-size="10" opacity=".75">2.2× slower</text>
+
+        <text x="242" y="399" font-size="12" font-weight="600" class="td">S0 baseline</text><text x="242" y="416" font-size="10" opacity=".75">5 · LB 0.05</text>
+        <text x="352" y="399" font-size="12" font-weight="600" class="tn">S0b</text><text x="352" y="416" font-size="10" opacity=".75">5 · rule ignored</text>
+        <text x="462" y="399" font-size="12" font-weight="600" class="tn">S2</text><text x="462" y="416" font-size="10" opacity=".75">3 · verify step</text>
+        <text x="572" y="399" font-size="12" font-weight="600" class="td">L1 · CPU</text><text x="572" y="416" font-size="10" opacity=".75">E4B finds 19/30</text>
+        <text x="682" y="399" font-size="12" font-weight="600" class="tn">S4 sampling</text><text x="682" y="416" font-size="10" opacity=".75">LB tie 0.037</text>
+        <text x="792" y="399" font-size="12" font-weight="600">S3 ceiling</text><text x="792" y="416" font-size="10" opacity=".75">dropped</text>
+        <text x="902" y="399" font-size="12" font-weight="600" class="tn">S5 · S6</text><text x="902" y="416" font-size="10" opacity=".75">4 · 4 thinking</text>
+
+        <text x="242" y="501" font-size="12" font-weight="600">Last tests</text><text x="242" y="518" font-size="10" opacity=".75">Nov 21: none kept</text>
+        <text x="352" y="501" font-size="12" font-weight="600">Daily LB</text><text x="352" y="518" font-size="10" opacity=".75">≥ 3 per set-up</text>
+        <text x="462" y="501" font-size="12" font-weight="600">Merger</text><text x="462" y="518" font-size="10" opacity=".75">deadline Nov 25</text>
+        <text x="572" y="501" font-size="12" font-weight="600" fill="var(--del)">Finals Dec 2</text><text x="572" y="518" font-size="10" opacity=".75">E10 + best E4B</text>
+      </g>
+
+      <!-- legend -->
+      <g font-family="JetBrains Mono, monospace" font-size="11" fill="currentColor">
+        <rect class="ck" x="190" y="570" width="22" height="14" rx="3"/><text x="220" y="581">kept</text>
+        <rect class="cn" x="290" y="570" width="22" height="14" rx="3"/><text x="320" y="581">not kept</text>
+        <rect class="cd" x="420" y="570" width="22" height="14" rx="3"/><text x="450" y="581">diagnostic or baseline</text>
+        <rect class="cp" x="640" y="570" width="22" height="14" rx="3"/><text x="670" y="581">pending or planned</text>
+        <rect x="840" y="573" width="40" height="8" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="888" y="581">when (true dates)</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption><b>Read each row left to right.</b> The thin blue bar on top of each row sits at the true dates; the boxes under it are the runs in that phase, in the order they ran. Green boxes were kept and became the new reference, so each later 31B test builds on the last green one (E2, then E7, E8 and E10). Two lessons shaped the second half: tuning the harness helped a little and prompts did not, and the small model's limit is writing the fix, not finding the file.</figcaption>
+  </figure>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Phase</th><th>What it tried</th><th>What it taught</th></tr></thead>
+    <tbody>
+      <tr><td>October</td><td>Noise first, then output limits, thinking, prompts, a finder agent</td><td>Prompt rules change behaviour literally, not results. Finding the file was never the bottleneck.</td></tr>
+      <tr><td>Budget and harness</td><td>Time and call budgets, fewer tools, faster serving</td><td>Small, safe wins (15 → 16 of 30). Our leaderboard scores sit at the real public average.</td></tr>
+      <tr><td>LoRA attempts</td><td>Training on 31B (too slow), then teaching E4B from 31B's runs</td><td>Training data must look exactly like the test: same projects, prompt and tools.</td></tr>
+      <tr><td>Small model</td><td>Prompt rule, a second agent, sampling, a file-search check</td><td>E4B finds files well but writes the wrong fix, and its own tests mislead it.</td></tr>
+      <tr><td>Closing</td><td>Repeated daily submissions; Nov 21: the S1v2 loop check, S5 and S6</td><td>One leaderboard score is noise. A trained adapter made E4B 2.2 times slower per step, and thinking settings did not move E4B. Every new test set must pass the environment check first.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">Diagram 2 · The loop</p>
+  <h2>What happens in every experiment</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 900 280" role="img" aria-label="Experiment loop: lock a prediction and change one thing, run the practice bugs on 4 L4 GPUs, measure solved bugs and trace metrics, compare bug by bug against the reference, decide. If kept: new reference and at least three leaderboard draws. If not: stay on the last kept version. Then the next experiment starts.">
+      <defs><marker id="p2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+      <g fill="none" stroke-width="1.5">
+        <rect x="10" y="30" width="155" height="84" rx="8" stroke="var(--accent)" stroke-width="2.5"/>
+        <rect x="190" y="30" width="155" height="84" rx="8" stroke="currentColor"/>
+        <rect x="370" y="30" width="155" height="84" rx="8" stroke="currentColor"/>
+        <rect x="550" y="30" width="155" height="84" rx="8" stroke="currentColor"/>
+        <rect x="730" y="30" width="160" height="84" rx="8" stroke="currentColor" stroke-width="2"/>
+        <rect x="535" y="160" width="175" height="76" rx="8" stroke="var(--add)" stroke-width="2"/>
+        <rect x="725" y="160" width="165" height="76" rx="8" stroke="var(--del)" stroke-width="2"/>
+      </g>
+      <g font-family="JetBrains Mono, monospace" text-anchor="middle" fill="currentColor">
+        <text x="87" y="56" font-size="13" font-weight="600" fill="var(--accent)">1 · Lock + change</text><text x="87" y="76" font-size="11" opacity=".75">write P1 / P2 first,</text><text x="87" y="92" font-size="11" opacity=".75">then change one thing</text>
+        <text x="267" y="56" font-size="13" font-weight="600">2 · Run</text><text x="267" y="76" font-size="11" opacity=".75">same 30 bugs</text><text x="267" y="92" font-size="11" opacity=".75">on 4× L4</text>
+        <text x="447" y="56" font-size="13" font-weight="600">3 · Measure</text><text x="447" y="76" font-size="11" opacity=".75">solved, never-edited,</text><text x="447" y="92" font-size="11" opacity=".75">sec/step, tool errors</text>
+        <text x="627" y="56" font-size="13" font-weight="600">4 · Compare</text><text x="627" y="76" font-size="11" opacity=".75">bug by bug vs.</text><text x="627" y="92" font-size="11" opacity=".75">the reference</text>
+        <text x="810" y="56" font-size="13" font-weight="600">5 · Decide</text><text x="810" y="76" font-size="11" opacity=".75">by the locked gates</text><text x="810" y="92" font-size="11" opacity=".75">(diagram 3)</text>
+        <text x="622" y="184" font-size="13" font-weight="600" fill="var(--add)">Kept</text><text x="622" y="204" font-size="11" opacity=".75">new reference ·</text><text x="622" y="220" font-size="11" opacity=".75">≥ 3 leaderboard draws</text>
+        <text x="807" y="184" font-size="13" font-weight="600" fill="var(--del)">Not kept</text><text x="807" y="204" font-size="11" opacity=".75">stay on the last</text><text x="807" y="220" font-size="11" opacity=".75">kept version</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#p2)">
+        <line x1="165" y1="72" x2="186" y2="72"/><line x1="345" y1="72" x2="366" y2="72"/><line x1="525" y1="72" x2="546" y2="72"/><line x1="705" y1="72" x2="726" y2="72"/>
+        <path d="M780,114 V140 H622 V156" stroke="var(--add)"/>
+        <line x1="840" y1="114" x2="840" y2="156" stroke="var(--del)"/>
+        <path d="M622,236 V262 H87 V118"/>
+      </g>
+      <path d="M807,236 V262 H622" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="340" y="256" font-family="JetBrains Mono, monospace" font-size="11" fill="currentColor" text-anchor="middle" opacity=".75">next experiment</text>
+    </svg>
+    </div>
+    <figcaption><b>The same five steps every time.</b> The prediction and the pass/fail gates are written down and locked before the run starts, so the result cannot bend the rule. Every run uses the same 30 bugs, so the only difference between two runs is the one thing we changed. A trace analysis of every run explains <i>why</i> a score moved, not just that it did.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <p class="kicker">Diagram 3 · The rule</p>
+  <h2>How we decide to keep a change</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 340" role="img" aria-label="Decision rule: lock the prediction and the P1 behaviour gate and P2 outcome gate before the run. After the practice run, if P1 and P2 hold, or gains minus losses is at least 3, the change is kept as the new reference; otherwise it is not kept. For a final pick, the leaderboard mean of at least 3 draws, alternated with the reference, must be at least 0.03 higher; otherwise the current pick stays.">
+      <defs><marker id="p3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+      <rect x="10" y="120" width="150" height="90" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+      <polygon points="285,103 380,165 285,227 190,165" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="420" y="125" width="150" height="80" rx="8" fill="none" stroke="var(--add)" stroke-width="2"/>
+      <polygon points="720,99 830,165 720,231 610,165" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="860" y="125" width="130" height="80" rx="8" fill="none" stroke="var(--add)" stroke-width="2.5"/>
+      <rect x="195" y="268" width="180" height="56" rx="8" fill="none" stroke="var(--del)" stroke-width="2"/>
+      <rect x="630" y="268" width="180" height="56" rx="8" fill="none" stroke="var(--del)" stroke-width="2"/>
+      <g font-family="JetBrains Mono, monospace" text-anchor="middle" fill="currentColor">
+        <text x="85" y="146" font-size="12.5" font-weight="600" fill="var(--accent)">Lock first</text><text x="85" y="166" font-size="10.5" opacity=".75">prediction,</text><text x="85" y="182" font-size="10.5" opacity=".75">P1 behaviour,</text><text x="85" y="198" font-size="10.5" opacity=".75">P2 outcome</text>
+        <text x="285" y="153" font-size="11">practice run:</text><text x="285" y="169" font-size="11" font-weight="600">P1 and P2 hold?</text><text x="285" y="185" font-size="10.5" opacity=".75">(or net ≥ +3)</text>
+        <text x="495" y="155" font-size="13" font-weight="600" fill="var(--add)">KEPT</text><text x="495" y="175" font-size="10.5" opacity=".75">new reference</text><text x="495" y="191" font-size="10.5" opacity=".75">for the next test</text>
+        <text x="720" y="145" font-size="10.5" opacity=".75">final pick only:</text><text x="720" y="161" font-size="11" font-weight="600">mean of ≥ 3 LB</text><text x="720" y="177" font-size="11" font-weight="600">draws, alternated,</text><text x="720" y="193" font-size="11" font-weight="600">≥ +0.03 vs ref?</text>
+        <text x="925" y="160" font-size="13" font-weight="600" fill="var(--add)">PICK</text><text x="925" y="180" font-size="10.5" opacity=".75">a final</text><text x="925" y="196" font-size="10.5" opacity=".75">selection</text>
+        <text x="285" y="292" font-size="13" font-weight="600" fill="var(--del)">DON'T KEEP</text><text x="285" y="312" font-size="10.5" opacity=".75">reference stays</text>
+        <text x="720" y="292" font-size="13" font-weight="600" fill="var(--del)">NOT PICKED</text><text x="720" y="312" font-size="10.5" opacity=".75">current pick stays</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#p3)">
+        <line x1="160" y1="165" x2="186" y2="165"/>
+        <line x1="380" y1="165" x2="416" y2="165" stroke="var(--add)"/>
+        <line x1="570" y1="165" x2="606" y2="165"/>
+        <line x1="830" y1="165" x2="856" y2="165" stroke="var(--add)"/>
+        <line x1="285" y1="227" x2="285" y2="264" stroke="var(--del)"/>
+        <line x1="720" y1="231" x2="720" y2="264" stroke="var(--del)"/>
+      </g>
+      <g font-family="JetBrains Mono, monospace" font-size="11" fill="currentColor">
+        <text x="386" y="156" fill="var(--add)">yes</text><text x="836" y="156" fill="var(--add)">yes</text>
+        <text x="293" y="250" fill="var(--del)">no</text><text x="728" y="250" fill="var(--del)">no</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption><b>Two gates, written before the run.</b> P1 checks the behaviour the change aims at (for example "never-edited bugs ≤ 6"), P2 checks the outcome (for example "gains minus losses ≥ 0"). The bar of +3 comes from the noise: identical runs differ by about 3 bugs. Since Nov 15 a final pick also needs a leaderboard check, because one public score moves 1 to 4 bugs by luck: at least 3 draws of each set-up, submitted alternately with the reference so that any drift over time hits both.</figcaption>
+  </figure>
+  <dl>
+    <dt>Reference</dt><dd>The last kept version (E10 for 31B, S0 for E4B), pooled over its runs.</dd>
+    <dt>Gain · loss</dt><dd>A bug the new version solves that the reference never solved, or fails that the reference always solved.</dd>
+    <dt>Flaky</dt><dd>A bug the reference solved in some runs but not all. Ignored, because it tells us nothing.</dd>
+    <dt>Locked</dt><dd>Predictions and gates go into the plan before the run. A gate is never changed silently; a change is proposed to the owner first.</dd>
+    <dt>P1 · P2</dt><dd>P1 is the targeted behaviour, P2 the outcome or a safety limit. Most tests need both; E7 was kept on P1 with no bugs lost.</dd>
+    <dt>Statistics</dt><dd>Every comparison also reports an exact paired test and a 95% confidence interval. Kept versions were checked once on 41 held-out bugs.</dd>
+    <dt>Leaderboard</dt><dd>Final picks compare means of at least 3 draws, never the single best score.</dd>
+  </dl>
+</section>
+
+<section>
+  <p class="kicker">Budget</p>
+  <h2>Where the GPU went</h2>
+  <p><b>Kaggle:</b> every test runs on 4× L4 GPUs, which count double: one hour of wall time uses two hours of the 30-hour weekly quota. The quota resets on Saturdays at 00:00 UTC. Last week we used 31.2 of 30 hours, so the next GPU run is on Nov 21; another 30 hours come on Nov 28. Leaderboard submissions are packaged on CPU and cost no quota.</p>
+  <p>Quota cost of one job (the dashed red line is one full week, 30 h):</p>
+  <div class="bars" role="img" aria-label="Quota hours per job: E4B practice run about 2.5, 31B practice run about 5, 31B held-out run about 6, S1 training pass about 14, one 31B training pass in L0 about 72, more than two weeks of quota.">
+    <div class="bar"><span>E4B practice run</span><div class="track"><div class="seg" style="width:3.5%;background:var(--accent)"></div><span class="cap" style="left:41.7%"></span></div><span class="n">~2.5 h</span></div>
+    <div class="bar"><span>31B practice run</span><div class="track"><div class="seg" style="width:6.9%;background:var(--accent)"></div><span class="cap" style="left:41.7%"></span></div><span class="n">~5 h</span></div>
+    <div class="bar"><span>31B held-out run (41)</span><div class="track"><div class="seg" style="width:8.3%;background:var(--accent)"></div><span class="cap" style="left:41.7%"></span></div><span class="n">~6 h</span></div>
+    <div class="bar"><span>S1 training, one pass</span><div class="track"><div class="seg" style="width:19.4%;background:var(--warn)"></div><span class="cap" style="left:41.7%"></span></div><span class="n">~14 h</span></div>
+    <div class="bar"><span>L0: 31B, one pass</span><div class="track"><div class="seg" style="width:100%;background:var(--del)"></div><span class="cap" style="left:41.7%"></span></div><span class="n">~72 h</span></div>
+  </div>
+  <p>What the week of Nov 21 actually used: about 5.5 of 30 hours, on one L4 per run. Kaggle allows only 2 GPU runs at a time. S3 was dropped, and the S1v2 58-bug test was cancelled because the loop check failed (and because those 58 bugs turned out to hold no fair test).</p>
+  <div class="bars" role="img" aria-label="Week of Nov 21, out of 30 quota hours: S1v2 loop checks about 2, S5 about 1.3, S6 about 1, plain E4B on the 58 unfair bugs about 1.5, unused 24.5.">
+    <div class="bar"><span>S1v2 loop checks (a, b)</span><div class="track"><div class="seg" style="width:6.7%;background:var(--accent)"></div></div><span class="n">~2 h</span></div>
+    <div class="bar"><span>S5 practice run</span><div class="track"><div class="seg" style="width:4.3%;background:var(--accent)"></div></div><span class="n">~1.3 h</span></div>
+    <div class="bar"><span>S6 practice run</span><div class="track"><div class="seg" style="width:3.3%;background:var(--accent)"></div></div><span class="n">~1 h</span></div>
+    <div class="bar"><span>S0 on the 58 unfair bugs</span><div class="track"><div class="seg" style="width:5%;background:var(--warn)"></div></div><span class="n">~1.5 h</span></div>
+    <div class="bar"><span>Unused</span><div class="track"><div class="seg" style="width:81.7%;background:var(--muted)"></div></div><span class="n">~24.5 h</span></div>
+  </div>
+  <p><b>Rented GPU for training:</b> Kaggle's quota cannot hold a real training run, so S1v2 trains on a rented Jarvislabs A100 (80 GB) at about ₹141 per hour, from an ₹850 credit (about 6 hours). The job is small (43 runs × 3 passes, about 1.5 million tokens), so it should take under an hour per adapter; the budget was ₹300-700 for two adapters in one session. It actually cost ₹217. The competition data was deleted from the machine afterwards, and testing happened on Kaggle.</p>
+</section>
+
+<section>
+  <p class="kicker">History · Oct 31</p>
+  <h2>Held-out week: what the 41 new bugs said</h2>
+  <p>All four arms ran once on 41 bugs never used while designing, from one locked commit, with the tests and code fixed in advance. No task crashed. Solved: E2 14, E3.1 13, E5b 10, ORACLE 12.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Test</th><th>What it asks</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>C1</td><td>Does Gemma follow a literal rule ("put scratch scripts in /tmp")?</td><td><span class="pill ok">pass</span> 20 of 20 with the rule, 0 of 25 without</td></tr>
+      <tr><td>C2 (main)</td><td>Does a finder with no tools make the fixer start with real code?</td><td><span class="pill no">fail</span> 11 of 41 vs 10 of 41, p = 0.50. Not replicated</td></tr>
+      <tr><td>C3</td><td>Does handing over the right files barely help?</td><td><span class="pill mid">not tested</span> the fixed order stops at C2. As an estimate: ORACLE 12 vs 14 solved</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout stop"><b>The main claim did not hold</b>On the 30 practice bugs the no-tool finder seemed to make the fixer start with real code (55% vs 26%). On new bugs it did not (35% vs 29%). The finder worked as designed (14 s), but the fixer kept its habit of writing a test script first. The practice result was most likely inflated by designing E5b on those same 30 bugs.</div>
+  <div class="callout"><b>Correction found by a code review (Oct 24)</b>Our measurement code first counted any file outside <code>/tmp</code> as "real code", so a test script at the top of the repository looked like a fix. We fixed the definition, recomputed every run, and withdrew the claim that the prompt rule "backfired".</div>
+  <p>The paper (sent Oct 31) reports this plainly: asking is followed to the letter, limits hold only when built into the structure, the structural effect on behaviour did not replicate, and nothing moved the solve rate.</p>
+</section>
+
+<section>
+  <p class="kicker">Small-model track · Nov 9 to now</p>
+  <h2>What E4B does, and why S1 and S1v2 failed</h2>
+  <ul class="facts">
+    <li><b>It rushes.</b> E4B edits after a median of 2 tool calls and uses about 16% of its 8 minutes (75 s of 480).</li>
+    <li><b>It finds the right file.</b> Its first file read is a correct file in 19 of 30 bugs. Plain search manages at most 11 (L1).</li>
+    <li><b>It writes the wrong fix.</b> Of those 19 bugs it solved 4; in 8 it edited exactly the right files and was still wrong. Real fixes were sometimes 41-137 lines where it wrote 1-4.</li>
+    <li><b>Its own tests mislead it.</b> In 6 failures its own test passed while the hidden tests failed. Telling it to keep working (S0b) was ignored, and a second verify-and-fix agent (S2) made red submissions rise from 11 to 19.</li>
+    <li><b>S1 learned the wrong lesson.</b> Its training data came from 52 other projects in another set-up (9 tools instead of 6, another prompt), training was gentle (scale 0.5, one pass), and long turns were cut, which removed the steps where the teacher edits and submits.</li>
+    <li><b>So S1 searched and stopped fixing.</b> Wrong-file failures fell from 7 to 2, but never-edited bugs rose from 1 to 12, tool errors from 55 to 1,125, and it ran 3× slower. S1v2 fixed each cause: 39 of 31B's passing runs on our own projects, rebuilt in the exact competition format (checked to within 1 token), Google's settings, and turns up to 16,384 tokens.</li>
+    <li><b>S1v2 made E4B slower, not more like 31B.</b> It wrote about 3 times more per step than 31B itself (254-341 tokens), so it was not copying the teacher's length; the cause is unknown. Both adapters loaded and changed the output (gates F3 and F4 passed). But each step wrote about 1.8× more tokens and took 2.2× longer (14.5 s vs 6.5 s). On the 8-bug loop check, 6 of 8 runs hit the 8-minute or 28-call limit, at about 370 s per bug against S0's 79.5 s (the rule allowed 119 s). Tool errors rose from 11 to 66 (scale 2) and 372 (scale 1).</li>
+    <li><b>Thinking settings are not the lever.</b> S5 (budget 8,192) and S6 (thinking off) moved in opposite directions and both solved 4 of 30, against S0's 5. With more room, E4B wrote no more per step (466 vs 478 tokens), and with thinking off it was no faster (76.6 s vs 75.2 s).</li>
+    <li><b>A method error, caught in time.</b> The “58 never-used bugs” planned for S1v2's final test held no fair task: in 55 the real fix fails in this environment and 3 pass with no fix. They were unused because they were broken. No decision rested on them; the lesson is to filter any new test set by the environment check first. Also found: our local test notebooks did not apply the 60-turn cap (the scorer does), which changed no verdict.</li>
+  </ul>
+</section>
+
+<footer>Built from the experiment plan (Oct 18, 2026, the system of record; results logged to Nov 21), the knowledge wrap (Nov 15) and the S1v2 design (Nov 15). Counts and IDs only; no task text, patches or transcripts.</footer>
+</div>

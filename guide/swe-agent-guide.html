@@ -1,0 +1,1298 @@
+<title>Gemma Coding Agent Field Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the project companion to "From Tokens to Agents". Sticky chapter rail, one reading column (~70ch) with wide breakout figures and tables. Diff green/red are semantic only. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#17202b; --muted:#5a6676; --line:#d9dee6;
+  --accent:#1d5fd1; --accent-soft:#e6eefc;
+  --add:#1a7f45; --add-soft:#e3f4ea; --del:#b4322a; --del-soft:#fbe7e5; --warn:#9a6200; --warn-soft:#fdf3dc;
+  --mark:#f3dc72; --mark-ink:#3d3304;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --surface:#161d26; --fg:#e4e9f0; --muted:#98a4b3; --line:#2a3440;
+  --accent:#7aa7ff; --accent-soft:#1a2740;
+  --add:#5cc98a; --add-soft:#13291d; --del:#f08a80; --del-soft:#331a18; --warn:#e6b450; --warn-soft:#2e2412;
+  --mark:#5c4f12; --mark-ink:#f6e7a6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#161d26; --fg:#e4e9f0; --muted:#98a4b3; --line:#2a3440;
+  --accent:#7aa7ff; --accent-soft:#1a2740;
+  --add:#5cc98a; --add-soft:#13291d; --del:#f08a80; --del-soft:#331a18; --warn:#e6b450; --warn-soft:#2e2412;
+  --mark:#5c4f12; --mark-ink:#f6e7a6; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;font-size:14px;max-height:calc(100vh - 48px);overflow:auto}
+.rail p{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.rail p:first-child{margin-top:0}
+.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.rail a{display:flex;gap:6px;padding:3px 8px;border-radius:6px;color:var(--muted);text-decoration:none}
+.rail a:hover,.rail a:focus-visible{background:var(--accent-soft);color:var(--fg);outline:none}
+.rail a.done::after{content:"✓";color:var(--add);margin-left:auto}
+main{min-width:0}
+main > section{max-width:72ch;margin-bottom:64px;scroll-margin-top:16px}
+main > section.wide{max-width:none}
+main > section.wide > :not(figure):not(.table-wrap):not(.grid2):not(.verdict):not(.widget){max-width:72ch}
+.part{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:8px;margin:0 0 36px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2.1rem,5vw,3.2rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.75rem;font-weight:700;margin-bottom:10px;letter-spacing:-.01em}
+h3{font-size:1.15rem;font-weight:700;margin:28px 0 8px}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+.oneline{font-family:var(--display);font-size:1.2rem;line-height:1.35;margin:6px 0 18px;max-width:64ch}
+.oneline mark{background:var(--mark);color:var(--mark-ink);padding:0 4px;border-radius:2px}
+p{margin:0 0 14px}
+ul,ol{padding-left:22px;margin:0 0 14px}
+li{margin-bottom:4px}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.86em}
+:not(pre)>code{background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.lede{font-size:1.2rem;color:var(--muted);max-width:62ch;margin-top:14px}
+.note{font-size:14px;color:var(--muted)}
+.src{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+
+header.hero{grid-column:1/-1;margin-bottom:28px;max-width:940px}
+.goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.goal{border-top:3px solid var(--accent);padding-top:10px}
+.goal b{font-family:var(--display);font-size:1.05rem;display:block}
+.goal span{color:var(--muted);font-size:15px}
+.howto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.howto div{border-left:3px solid var(--line);padding-left:12px;font-size:15px;color:var(--muted)}
+.howto b{color:var(--fg);display:block;font-family:var(--display)}
+
+figure{margin:22px 0 26px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 16px 14px}
+figure .scroll{overflow-x:auto}
+figure svg{display:block;width:100%;height:auto;min-width:620px;color:var(--fg)}
+figcaption{font-size:14.5px;color:var(--muted);margin-top:12px;max-width:75ch}
+figcaption b{color:var(--fg)}
+
+.callout{border-left:3px solid var(--warn);background:var(--warn-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:18px 0;font-size:16px}
+.callout.tip{border-color:var(--add);background:var(--add-soft)}
+.callout.info{border-color:var(--accent);background:var(--accent-soft)}
+.callout.stop{border-color:var(--del);background:var(--del-soft)}
+.callout b:first-child{display:block;font-family:var(--display)}
+.us{border:1px solid var(--accent);border-radius:10px;padding:14px 18px;margin:22px 0;background:var(--surface)}
+.us b.tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:6px}
+.us p:last-child,.us ul:last-child{margin-bottom:0}
+
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
+.verdict div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.verdict .lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.verdict .val{font-family:var(--display);font-size:1.45rem;font-weight:700;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.verdict .val.g{color:var(--add)} .verdict .val.y{color:var(--warn)} .verdict .val.r{color:var(--del)}
+.verdict p{font-size:14.5px;margin:0;color:var(--muted)}
+
+.table-wrap{overflow-x:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td:first-child{font-weight:700}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.matrix td:not(:first-child),table.matrix th:not(:first-child){text-align:center;width:17%}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);vertical-align:-2px}
+.dot.f{background:var(--accent)} .dot.h{background:linear-gradient(90deg,var(--accent) 50%,transparent 50%)}
+.pill{display:inline-block;font-family:var(--mono);font-size:11.5px;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.ok{background:var(--add-soft);color:var(--add)} .no{background:var(--del-soft);color:var(--del)} .mid{background:var(--warn-soft);color:var(--warn)} .lo{background:var(--accent-soft);color:var(--accent)}
+
+pre{font-family:var(--mono);font-size:13.5px;line-height:1.55;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;margin:16px 0}
+pre .c{color:var(--muted)} pre .k{color:var(--accent)}
+.diff{font-family:var(--mono);font-size:13.5px;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0 4px;background:var(--surface)}
+.diff div{padding:1px 14px;white-space:pre;overflow-x:auto}
+.diff .h{color:var(--muted);background:var(--bg)} .diff .p{background:var(--add-soft);color:var(--add)}
+
+.bars{display:grid;gap:8px;margin:16px 0;max-width:640px}
+.bar{display:grid;grid-template-columns:170px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:15px}
+.bar .track{height:14px;background:var(--bg);border-radius:3px;overflow:hidden;border:1px solid var(--line)}
+.bar .fill{height:100%;background:var(--accent)}
+.bar .n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin:16px 0}
+.stat b{display:block;font-family:var(--display);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--muted)}
+
+.lineage{display:grid;margin:18px 0;border-left:2px solid var(--line);padding-left:20px}
+.lineage .item{position:relative;padding:0 0 16px}
+.lineage .item::before{content:"";position:absolute;left:-27px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.lineage .yr{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.lineage .t{font-weight:700}
+.lineage .why{font-size:15.5px;color:var(--muted)}
+.lineage .why b{color:var(--fg);font-weight:400}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.card h3{margin-top:0}
+.card ul{margin:0;font-size:15.5px}
+.card .when{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+details.check{border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin:22px 0 8px;background:var(--surface);max-width:72ch}
+details.check summary{cursor:pointer;font-family:var(--display);font-weight:500}
+details.check summary::marker{color:var(--accent)}
+details.check div{margin-top:10px}
+.gotit{display:inline-flex;gap:8px;align-items:center;font-family:var(--display);font-size:14px;color:var(--muted);cursor:pointer;margin-top:4px}
+.gotit input{accent-color:var(--add);width:16px;height:16px}
+
+.widget{border:1px solid var(--fg);background:var(--surface);padding:16px 18px;border-radius:10px;margin:18px 0 22px;max-width:760px}
+.widget h4{font-family:var(--display);margin:0 0 10px;font-size:15px}
+.widget .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px}
+.widget label{font-family:var(--display);font-size:14px;display:grid;gap:4px}
+.widget input{font-family:var(--mono);font-size:14px;padding:5px 8px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;width:100%}
+.widget input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.gauge{height:18px;border:1px solid var(--line);border-radius:4px;background:var(--bg);margin:14px 0 6px;position:relative;overflow:hidden}
+.gauge .fill{height:100%;background:var(--add);transition:width .2s}
+.gauge .fill.over{background:var(--del)}
+.gauge .limit{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--fg)}
+.result{font-family:var(--mono);font-size:14px}
+.result b{font-variant-numeric:tabular-nums}
+
+dl.gloss{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:0}
+dl.gloss dt{font-family:var(--mono);font-size:14px;font-weight:600}
+dl.gloss dd{margin:0;font-size:15.5px}
+.log{border-left:2px solid var(--line);padding-left:16px;margin:12px 0}
+.log .d{font-family:var(--mono);font-size:12px;color:var(--muted)}
+footer{grid-column:1/-1;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+footer a{color:var(--muted)}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:18px;padding-block:24px 60px}
+  .rail{position:static;max-height:none;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+  .rail .cols{columns:2;column-gap:14px}
+  .rail ol{display:block}
+}
+@media (max-width:700px){
+  .goals,.howto,.grid2{grid-template-columns:minmax(0,1fr)}
+  .bar{grid-template-columns:110px minmax(0,1fr) 40px}
+  dl.gloss{grid-template-columns:minmax(0,1fr)} dl.gloss dd{margin-bottom:10px}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header class="hero">
+  <p class="kicker">Kaggle · Google DeepMind · updated 21 Nov 2026</p>
+  <h1>Teaching Gemma to fix real bugs</h1>
+  <p class="lede">The project guide for the Gemma 4 Developer Agent competition: what the hosts want, how scoring works, everything we built and measured, where we stand today, and the plan to 2 December.</p>
+  <div class="goals">
+    <div class="goal"><b>Learn</b><span>How coding agents work, fail, and get better, measured on real runs.</span></div>
+    <div class="goal"><b>Compete</b><span>Both entries final: E10 (31B, 0.17–0.18, the field's real average) and plain E4B (S0) for the small-model prize. Every E4B improvement failed its locked test.</span></div>
+    <div class="goal"><b>Publish</b><span>Paper submitted 31 Oct. Final write-up and notebook by December.</span></div>
+  </div>
+  <div class="howto">
+    <div><b>This guide is the project</b>The competition, our experiments and results, the options, the plan. Read it to know <i>what</i> we do and <i>why</i>.</div>
+    <div><b>Its companion explains the concepts</b><a href="https://claude.ai/artifact/73ey8QpzFZAGpgtfcuMmRS">From Tokens to Agents</a>: tokens, Gemma 4's design, the harness in detail, context engineering, LoRA. Links marked <b>T2A</b> point there.</div>
+  </div>
+  <p class="note" style="margin-top:14px">Each chapter opens with one line that holds the whole idea, ends with a <b>Check yourself</b> question, and has an "I've got this" tick (saved in your browser only). Day-by-day records live in the <a href="https://claude.ai/artifact/B8hG3gwZNfYi41Mva8EmQD">field notes</a>; the October plan as pictures in the <a href="https://claude.ai/artifact/KHCVq6UnMYXgGpLk3SAQ3T">experiment diagrams</a>.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 900 190" role="img" aria-label="Project timeline. Done: experiments E0 to E5b (Oct 17-30) and the paper (Oct 31); 31B tuning E7 to E11 finished with E10 as the final 31B agent (Nov 2-14). Then the small-model track with E4B (S0 kept; S2, S1, S1v2, S5 and S6 rejected), closed on 21 Nov, today. Entry deadline Nov 25, finals selected by hand by Dec 2.">
+      <line x1="40" y1="150" x2="860" y2="150" stroke="currentColor" stroke-opacity=".4" stroke-width="2"/>
+      <g fill="none" stroke-width="1.5">
+        <rect x="40" y="30" width="250" height="34" rx="4" stroke="var(--add)" stroke-width="2"/>
+        <rect x="290" y="30" width="70" height="34" rx="4" stroke="var(--add)" stroke-width="2"/>
+        <rect x="360" y="30" width="190" height="34" rx="4" stroke="var(--add)" stroke-width="2"/>
+        <rect x="450" y="80" width="220" height="34" rx="4" stroke="var(--add)" stroke-width="2"/>
+        <rect x="770" y="30" width="90" height="34" rx="4" stroke="var(--del)" stroke-width="2"/>
+      </g>
+      <g font-family="JetBrains Mono, monospace" font-size="11.5" fill="currentColor" text-anchor="middle">
+        <text x="165" y="52" fill="var(--add)" font-weight="600">✓ experiments E0–E5b</text>
+        <text x="325" y="52" fill="var(--add)" font-weight="600">✓ paper</text>
+        <text x="455" y="52" fill="var(--add)" font-weight="600">✓ 31B: E7–E11 → E10</text>
+        <text x="560" y="102" fill="var(--add)" font-weight="600">✓ E4B: S1 … S1v2, S5, S6 → S0</text>
+        <text x="815" y="52" fill="var(--del)" font-weight="600">finals</text>
+      </g>
+      <g font-family="JetBrains Mono, monospace" font-size="11" fill="currentColor" text-anchor="middle">
+        <circle cx="40" cy="150" r="5" fill="var(--add)"/><text x="40" y="172" text-anchor="start">Oct 17</text>
+        <circle cx="290" cy="150" r="4" fill="var(--surface)" stroke="currentColor"/><text x="290" y="172">Oct 31</text>
+        <circle cx="556" cy="150" r="4" fill="var(--surface)" stroke="currentColor"/><text x="556" y="172">Nov 15</text>
+        <circle cx="663" cy="150" r="7" fill="var(--accent)"/><text x="663" y="136" fill="var(--accent)" font-weight="600">Nov 21 · today</text>
+        <circle cx="734" cy="150" r="5" fill="var(--surface)" stroke="currentColor" stroke-width="2"/><text x="734" y="172">Nov 25 entry</text>
+        <circle cx="860" cy="150" r="6" fill="var(--del)"/><text x="860" y="172" fill="var(--del)" text-anchor="end">Dec 2</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption><b>The whole project on one line.</b> October was research (and became the paper). Early November finished the 31B agent (E10). Mid-November went to the small-model prize: two LoRAs (S1, S1v2), structure and sampling tests, and repeated leaderboard scores. None beat plain E4B, and the track closed on 21 Nov. Left: two finals selected by hand by 2 December.</figcaption>
+  </figure>
+</header>
+
+<nav class="rail" aria-label="Chapters">
+ <div class="cols">
+  <p>Start</p>
+  <ol><li><a href="#read">00 · Reading order</a></li></ol>
+  <p>Part 1 · The competition</p>
+  <ol>
+    <li><a href="#mission" data-ch="mission">01 · The mission</a></li>
+    <li><a href="#task" data-ch="task">02 · A task, end to end</a></li>
+    <li><a href="#grading" data-ch="grading">03 · How grading works</a></li>
+    <li><a href="#clock" data-ch="clock">04 · Scoring and the 12-hour clock</a></li>
+    <li><a href="#levers" data-ch="levers">05 · What you control</a></li>
+    <li><a href="#sample" data-ch="sample">06 · The sample submission</a></li>
+    <li><a href="#data" data-ch="data">07 · The data</a></li>
+  </ol>
+  <p>Part 2 · The field</p>
+  <ol>
+    <li><a href="#lineage" data-ch="lineage">08 · The research behind it</a></li>
+    <li><a href="#others" data-ch="others">09 · What others found</a></li>
+    <li><a href="#recipe" data-ch="recipe">10 · The 0.24 recipe</a></li>
+  </ol>
+  <p>Part 3 · What we did</p>
+  <ol>
+    <li><a href="#method" data-ch="method">11 · Our method</a></li>
+    <li><a href="#baseline" data-ch="baseline">12 · Baseline and failures</a></li>
+    <li><a href="#early" data-ch="early">13 · E0 to E3.1</a></li>
+    <li><a href="#structure" data-ch="structure">14 · Prompt vs structure</a></li>
+    <li><a href="#heldout" data-ch="heldout">15 · Held-out and the paper</a></li>
+    <li><a href="#lessons" data-ch="lessons">16 · Ten lessons</a></li>
+  </ol>
+  <p>Part 4 · Now and next</p>
+  <ol>
+    <li><a href="#now" data-ch="now">17 · Where we stand</a></li>
+    <li><a href="#why012" data-ch="why012">18 · Why E4B is stuck</a></li>
+    <li><a href="#menu" data-ch="menu">19 · The options</a></li>
+    <li><a href="#plan" data-ch="plan">20 · Plan to 2 December</a></li>
+    <li><a href="#rules" data-ch="rules">21 · Rules and risks</a></li>
+    <li><a href="#skills" data-ch="skills">22 · Skills and career</a></li>
+    <li><a href="#checklist" data-ch="checklist">23 · Final checklist</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#changes">Change log</a></li>
+  </ol>
+ </div>
+</nav>
+
+<main>
+
+<!-- ============ 00 READING ORDER ============ -->
+<section id="read" class="wide">
+  <p class="kicker">Chapter 00 · Start</p>
+  <h2>How to read the two guides</h2>
+  <p class="oneline">Read the concepts first, then the project. After both, <mark>you should be able to explain every decision we make and argue for a different one</mark>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Step</th><th>Read</th><th>You will be able to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>T2A 00b, 01–04 (competition, tokens, the model, Gemma 4, training, GPUs)</td><td>Explain how Gemma reads, writes, and why speed depends on size</td></tr>
+      <tr><td>2</td><td>This guide, Part 1 (01–07)</td><td>Explain exactly what is graded, what we submit, and what we can change</td></tr>
+      <tr><td>3</td><td>T2A 05–07b (tool calls, harness in detail, a real run, context, playbook)</td><td>Read a trace and say where the time and tokens went</td></tr>
+      <tr><td>4</td><td>This guide, Parts 2–3 (08–16)</td><td>Tell the story of our experiments and what each one proved or failed to prove</td></tr>
+      <tr><td>5</td><td>T2A 08–09 (LoRA, measuring)</td><td>Explain how training changes the model and how to tell a real gain from noise</td></tr>
+      <tr><td>6</td><td>This guide, Part 4 (17–23)</td><td>Choose between options, plan the remaining weeks, and defend the choice</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<p class="part">Part 1 · The competition</p>
+
+<!-- ============ 01 MISSION ============ -->
+<section id="mission" class="wide">
+  <p class="kicker">Chapter 01</p>
+  <h2>The mission</h2>
+  <p class="oneline">Turn Gemma 4, a model small enough for ordinary hardware, into <mark>an offline agent that fixes real Python issues</mark>, and show how you did it.</p>
+  <p>The hosts' own words: "post-train Gemma 4 to build autonomous software engineering agents," using "new fine-tuning and reinforcement learning techniques." The point is that today's best coding agents need huge cloud models; this competition asks how far a small open model can go on modest hardware.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Developer Agent (main)</th><th>Small-model bonus</th><th>Paper Track</th></tr></thead>
+    <tbody>
+      <tr><td>Prize</td><td>$37K / $18K / $10K</td><td>$10K for the best E2B or E4B entry</td><td>$15K best paper, $10K best resource, $10K best application</td></tr>
+      <tr><td>You submit</td><td>A zip of YAML, prompts, optional LoRA</td><td>Same, using E2B or E4B, as one of your 2 finals</td><td>A Kaggle Writeup, ≤ 3,000 words</td></tr>
+      <tr><td>Judged by</td><td>Share of hidden tasks solved (private set)</td><td>Same metric, small models only</td><td>Novelty, quality, relevance, verifiability, clarity</td></tr>
+      <tr><td>Deadline</td><td>2 Dec 2026 (team merge 25 Nov)</td><td>2 Dec 2026</td><td>12 Nov 2026 · <span class="pill ok">we submitted 31 Oct</span></td></tr>
+      <tr><td>Limits</td><td>1 submission/day, 2 finals, team ≤ 5</td><td>Counts only if it is a final pick</td><td>One writeup per team</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><b>The useful mental model</b>You are not writing a program that fixes bugs. You are writing the <i>job description, toolbox, budget and habits</i> for a model that fixes bugs, and optionally <i>retraining its habits</i> with LoRA. Every lever is one of those.</div>
+  <div class="us"><b class="tag">What this means for us</b>
+    <p>Agent design and honest measurement are done (that was the paper). The part the hosts emphasise most, post-training, is the part we haven't touched. It is also your main learning goal for November.</p>
+  </div>
+  <details class="check"><summary>Check yourself: why could the small-model bonus be easier to win than a top-3 place?</summary>
+    <div>Most strong teams use 31B because it is smarter, so fewer serious teams compete with E2B/E4B. The bonus only needs the best small-model score, not the best overall.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="mission"> I've got this</label>
+</section>
+
+<!-- ============ 02 TASK ============ -->
+<section id="task" class="wide">
+  <p class="kicker">Chapter 02</p>
+  <h2>A task, end to end</h2>
+  <p class="oneline">Every task is a real past fix with the answer hidden. The agent sees <mark>only the bug report and the code from just before the fix</mark>, and must rediscover it.</p>
+  <p>On GitHub, someone opens an issue. A developer changes a few lines, adds a test proving the fix, and merges a commit. The benchmark rewinds history to the commit <i>just before</i> that fix.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 760 220" role="img" aria-label="Git history: the repository is cut at base_commit, where the agent starts. The real fix commit, which contains the gold patch and the test patch, lies in the hidden future.">
+      <rect x="440" y="28" width="300" height="150" rx="10" fill="var(--bg)" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4"/>
+      <text x="590" y="48" fill="currentColor" opacity=".7" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">THE FUTURE · removed from the repo</text>
+      <line x1="30" y1="95" x2="730" y2="95" stroke="currentColor" stroke-width="2" stroke-opacity=".5"/>
+      <g fill="var(--surface)" stroke="currentColor" stroke-width="2">
+        <circle cx="70" cy="95" r="9"/><circle cx="170" cy="95" r="9"/><circle cx="270" cy="95" r="9"/>
+        <circle cx="530" cy="95" r="11" stroke="var(--add)" stroke-dasharray="3 2" stroke-width="2.5"/><circle cx="680" cy="95" r="9" stroke-opacity=".5"/>
+      </g>
+      <circle cx="370" cy="95" r="12" fill="var(--accent)"/>
+      <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle">
+        <text x="170" y="128" opacity=".7">older commits</text>
+        <text x="370" y="72" font-weight="600" fill="var(--accent)">base_commit</text>
+        <text x="370" y="128" font-size="11">agent starts here</text>
+        <text x="530" y="72" font-weight="600" fill="var(--add)">the real fix</text>
+        <text x="680" y="128" opacity=".5" font-size="11">later work</text>
+      </g>
+      <g fill="none" stroke="var(--add)" stroke-width="1.5"><rect x="455" y="140" width="130" height="28" rx="6"/><rect x="595" y="140" width="130" height="28" rx="6"/></g>
+      <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+        <text x="520" y="158">gold patch: answer</text><text x="660" y="158">test patch: grader</text>
+      </g>
+      <text x="30" y="205" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11.5">The agent gets: the issue text + the code at base_commit. Nothing from the future.</text>
+    </svg>
+    </div>
+    <figcaption><b>Where the agent stands in time.</b> The real fix is split in two. The <b>gold patch</b> (the developer's code change) is the reference answer. The <b>test patch</b> (the tests they added) becomes the hidden grader.</figcaption>
+  </figure>
+  <p>The answer is a <b>patch</b> (a diff): <code>---</code>/<code>+++</code> name the file, <code>@@</code> gives the location, <code>-</code> lines are removed, <code>+</code> lines are added.</p>
+  <h3>An invented example of the same shape</h3>
+  <p class="note">Made up for this guide; no competition task is shown here.</p>
+  <p><b>The whole bug report:</b> <i>"wrapper hides isatty"</i>. A class <code>StreamWrapper</code> stands in front of a real file but doesn't pass on the question "are you a terminal?" (<code>isatty()</code>).</p>
+  <div class="diff" aria-label="Invented example patch">
+    <div class="h">--- a/mylib/wrapper.py</div><div class="h">+++ b/mylib/wrapper.py</div><div class="h">@@ -20,3 +20,6 @@ def flush(self) -> None:</div>
+    <div>     def fileno(self) -> int:</div>
+    <div>         return self._file.fileno()</div>
+    <div class="p">+</div>
+    <div class="p">+    def isatty(self) -> bool:</div>
+    <div class="p">+        return self._file.isatty()</div>
+  </div>
+  <p>A hidden test would wrap a fake terminal and check the wrapper also says "yes". It fails before the fix and passes after it: a <b>FAIL_TO_PASS</b> test.</p>
+  <div class="us"><b class="tag">What this means for us</b>
+    <p>Real reports are often this short. The agent must find the class itself and notice what is missing. Short reports are where agents wander; in our runs, "vague report" was one of the main ways tasks were lost (chapter 12).</p>
+  </div>
+  <details class="check"><summary>Check yourself: who sees the gold patch, and who sees the test patch?</summary>
+    <div>Nobody during the run. The gold patch is only a reference (we use it in analysis, e.g. "did the agent edit the right file?"). The test patch is applied only in the grading container, after the agent is done.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="task"> I've got this</label>
+</section>
+
+<!-- ============ 03 GRADING ============ -->
+<section id="grading" class="wide">
+  <p class="kicker">Chapter 03</p>
+  <h2>How grading works</h2>
+  <p class="oneline">Hidden tests decide pass or fail, <mark>with no partial credit</mark>. The right place with a slightly different behaviour still scores zero.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 760 230" role="img" aria-label="Grading: the old code plus the agent's patch plus the hidden tests are run with pytest; fail-to-pass tests must now pass and pass-to-pass tests must still pass for the task to count as resolved.">
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="10" y="70" width="130" height="64" rx="8"/>
+        <rect x="170" y="70" width="130" height="64" rx="8" stroke="var(--accent)" stroke-width="2.5"/>
+        <rect x="330" y="70" width="130" height="64" rx="8" stroke-dasharray="5 4"/>
+        <rect x="490" y="70" width="110" height="64" rx="8"/>
+        <rect x="630" y="20" width="120" height="70" rx="8" stroke="var(--add)" stroke-width="2"/>
+        <rect x="630" y="118" width="120" height="70" rx="8" stroke="var(--add)" stroke-width="2"/>
+      </g>
+      <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle">
+        <text x="75" y="98" font-weight="600">Old code</text><text x="75" y="117" font-size="11" opacity=".7">at base_commit</text>
+        <text x="235" y="98" font-weight="600" fill="var(--accent)">+ your patch</text><text x="235" y="117" font-size="11" opacity=".7">from the agent</text>
+        <text x="395" y="98" font-weight="600">+ hidden tests</text><text x="395" y="117" font-size="11" opacity=".7">test patch</text>
+        <text x="545" y="98" font-weight="600">pytest</text><text x="545" y="117" font-size="11" opacity=".7">5 min limit</text>
+        <text x="690" y="47" font-weight="600" fill="var(--add)">FAIL_TO_PASS</text><text x="690" y="66" font-size="11" opacity=".75">broken before,</text><text x="690" y="80" font-size="11" opacity=".75">must pass now</text>
+        <text x="690" y="145" font-weight="600" fill="var(--add)">PASS_TO_PASS</text><text x="690" y="164" font-size="11" opacity=".75">worked before,</text><text x="690" y="178" font-size="11" opacity=".75">must still pass</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" marker-end="url(#a4)">
+        <line x1="140" y1="102" x2="166" y2="102"/><line x1="300" y1="102" x2="326" y2="102"/><line x1="460" y1="102" x2="486" y2="102"/>
+        <line x1="600" y1="92" x2="626" y2="62"/><line x1="600" y1="112" x2="626" y2="148"/>
+      </g>
+      <text x="380" y="215" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle">both pass → solved (1) · anything else → 0 · no partial credit</text>
+    </svg>
+    </div>
+    <figcaption><b>Pass or fail, nothing in between.</b> Score = solved tasks ÷ all tasks.</figcaption>
+  </figure>
+  <h3>Five grading facts that change how you build the agent</h3>
+  <ol>
+    <li><b>An edit on disk counts even without <code>submit_patch</code>.</b> If time runs out, the harness takes the diff anyway. The worst outcome is <i>no edit</i>.</li>
+    <li><b>Test and runner-config edits are thrown away</b> (<code>test_*.py</code>, <code>tests/</code>, <code>conftest.py</code>, <code>pytest.ini</code>, <code>pyproject.toml</code>…). Only source fixes count.</li>
+    <li><b>Scratch files in <code>/workspace</code> become part of the patch</b> unless they match a protected name. <code>/tmp</code> is safe.</li>
+    <li><b>"Resolved" is strict:</b> pytest exits 0, no failures or errors, and every required test actually ran and passed (none skipped).</li>
+    <li><b>Exact behaviour matters.</b> Hidden tests were written with the real fix, so error messages, names and types in the issue are the spec.</li>
+  </ol>
+  <p class="note">Full mechanics (two containers, four patch-apply passes, nudges): T2A chapter 06b.</p>
+  <details class="check"><summary>Check yourself: the agent writes the right fix but also deletes a line in <code>conftest.py</code>. What happens?</summary>
+    <div>The <code>conftest.py</code> change is stripped before grading and the file is reset, so the source fix is graded on its own. It still passes if the fix is right. (But a broken stray scratch file under <code>/workspace</code> with an unprotected name would stay in the patch.)</div></details>
+  <label class="gotit"><input type="checkbox" data-done="grading"> I've got this</label>
+</section>
+
+<!-- ============ 04 CLOCK ============ -->
+<section id="clock" class="wide">
+  <p class="kicker">Chapter 04</p>
+  <h2>The scoring machine and the 12-hour clock</h2>
+  <p class="oneline">Your zip becomes an ADK agent, Gemma runs on 4 L4 GPUs, and <mark>every hidden task shares one 12-hour clock</mark>. Budgets per task are your way of splitting it.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 780 330" role="img" aria-label="Scoring pipeline: the submission zip is validated and compiled into an ADK agent; vLLM serves Gemma on four L4 GPUs; the agent works in Container A; the diff moves to a clean Container B where the hidden tests run and produce the score.">
+      <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+      <text x="20" y="22" fill="currentColor" opacity=".6" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing=".06em">YOU UPLOAD</text>
+      <text x="200" y="22" fill="currentColor" opacity=".6" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing=".06em">KAGGLE SCORING HOST · 4× NVIDIA L4 (96 GB)</text>
+      <rect x="185" y="32" width="580" height="134" rx="10" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="4 4"/>
+      <g fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="10" y="60" width="150" height="80" rx="8" stroke="var(--accent)" stroke-width="2.5"/>
+        <rect x="205" y="60" width="140" height="80" rx="8"/>
+        <rect x="375" y="60" width="160" height="80" rx="8"/>
+        <rect x="575" y="60" width="170" height="80" rx="8"/>
+        <rect x="205" y="210" width="190" height="90" rx="8" stroke-dasharray="5 4"/>
+        <rect x="445" y="210" width="190" height="90" rx="8" stroke-dasharray="5 4"/>
+        <rect x="670" y="225" width="100" height="60" rx="8" stroke="var(--add)" stroke-width="2"/>
+      </g>
+      <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="12.5" text-anchor="middle">
+        <text x="85" y="88" font-weight="600" fill="var(--accent)">submission.zip</text><text x="85" y="106" font-size="11" opacity=".7">YAML + prompts</text><text x="85" y="121" font-size="11" opacity=".7">+ LoRA (&lt; 3 GiB)</text>
+        <text x="275" y="92" font-weight="600">Check +</text><text x="275" y="108" font-weight="600">compile</text><text x="275" y="125" font-size="11" opacity=".7">→ ADK agent</text>
+        <text x="455" y="92" font-weight="600">Your agent</text><text x="455" y="110" font-size="11" opacity=".7">prompts, tools,</text><text x="455" y="124" font-size="11" opacity=".7">sub-agents, budgets</text>
+        <text x="660" y="92" font-weight="600">vLLM server</text><text x="660" y="110" font-size="11" opacity=".7">one Gemma 4 model</text><text x="660" y="124" font-size="11" opacity=".7">32K per request</text>
+        <text x="300" y="238" font-weight="600">Container A</text><text x="300" y="257" font-size="11" opacity=".7">agent works here</text><text x="300" y="272" font-size="11" opacity=".7">offline · 2 CPU · 4 GB</text><text x="300" y="287" font-size="11" opacity=".7">your time budget</text>
+        <text x="540" y="238" font-weight="600">Container B</text><text x="540" y="257" font-size="11" opacity=".7">fresh copy</text><text x="540" y="272" font-size="11" opacity=".7">+ patch + hidden tests</text><text x="540" y="287" font-size="11" opacity=".7">pytest decides</text>
+        <text x="720" y="250" font-weight="600" fill="var(--add)">Score</text><text x="720" y="268" font-size="11" opacity=".75">solved / total</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#a5)">
+        <line x1="160" y1="100" x2="201" y2="100"/>
+        <line x1="345" y1="100" x2="371" y2="100"/>
+        <line x1="535" y1="92" x2="571" y2="92"/><line x1="575" y1="112" x2="539" y2="112"/>
+        <line x1="420" y1="140" x2="340" y2="206"/><line x1="320" y1="210" x2="400" y2="144"/>
+        <line x1="395" y1="255" x2="441" y2="255" stroke="var(--accent)"/>
+        <line x1="635" y1="255" x2="666" y2="255"/>
+      </g>
+      <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+        <text x="553" y="86">prompt</text><text x="553" y="128">reply</text>
+        <text x="410" y="180" text-anchor="start">tool calls ⇅ results</text>
+        <text x="418" y="246" fill="var(--accent)">git diff</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption><b>Two containers keep grading honest.</b> Only the diff crosses from A to B. The dashed boxes repeat for every task.</figcaption>
+  </figure>
+  <h3>Splitting the 12 hours</h3>
+  <p>The rules give the agent <b>12 hours for all hidden tasks</b>, including each sandbox's setup but not the grading. The hidden set's size isn't published. The public leaderboard covers about 58 tasks (one solved task ≈ 0.017), and the private set is extra. Run past 12 hours and the submission fails, so budgets must leave margin. Note that the average task ends before its cap: in our E2 run tasks averaged 214 s (median 244 s) against a 270 s cap.</p>
+  <div class="widget" id="clockw">
+    <h4>Will it fit in 12 hours?</h4>
+    <div class="row">
+      <label for="cTasks">Hidden tasks (guess)<input id="cTasks" type="number" min="20" max="400" value="120"></label>
+      <label for="cAvg">Average agent minutes per task<input id="cAvg" type="number" min="0.5" max="30" step="0.1" value="5"></label>
+      <label for="cSetup">Setup minutes per task (guess)<input id="cSetup" type="number" min="0" max="5" step="0.1" value="0.5"></label>
+      <label for="cLoad">Model load, minutes (measured ~7)<input id="cLoad" type="number" min="0" max="30" value="7"></label>
+    </div>
+    <div class="gauge" aria-hidden="true"><div class="fill" id="cFill"></div><div class="limit" id="cLimit"></div></div>
+    <div class="result" id="cOut" aria-live="polite"></div>
+  </div>
+  <p class="note">The average is what matters, not the cap. An 8-minute cap with a 28-call limit can average far less than 8 minutes, which is how the public 0.24 setup fits (chapter 10).</p>
+  <details class="check"><summary>Check yourself: why does a hard tool-call cap make a long time cap safer?</summary>
+    <div>Because each call costs time, a call cap also caps the average time per task. Tasks that would wander for the full time stop early, while hard tasks can still use the longer clock.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="clock"> I've got this</label>
+</section>
+
+<!-- ============ 05 LEVERS ============ -->
+<section id="levers" class="wide">
+  <p class="kicker">Chapter 05</p>
+  <h2>What you control</h2>
+  <p class="oneline">You control <mark>instructions, budgets, sampling, agent structure, model size and LoRA</mark>. You don't control the tools, the server, or how history is compacted.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Lever</th><th>File</th><th>What it changes</th><th>Tried by us?</th></tr></thead>
+    <tbody>
+      <tr><td>System prompt</td><td><code>prompts/</code></td><td>Workflow, rules, when to edit and stop</td><td><span class="pill mid">E3, E3.1</span> followed literally, small effect</td></tr>
+      <tr><td>Budgets</td><td><code>eval_config.yaml</code></td><td>Time, tool calls, turns, per-command timeout</td><td><span class="pill ok">E7 kept</span> 8 min / 28 calls / 240 s</td></tr>
+      <tr><td>Output and thinking budget</td><td><code>sampling.yaml</code></td><td>Max output tokens, thinking tokens</td><td><span class="pill ok">E2 kept</span> (8,192 out) · <span class="pill mid">E1</span> not kept · <span class="pill no">S5, S6</span> E4B thinking 8,192 or off: 4/30 each vs 5</td></tr>
+      <tr><td>Temperature / top_p / top_k</td><td><code>sampling.yaml</code></td><td>Randomness. Model card recommends 1.0 / 0.95 / 64</td><td><span class="pill no">S4 not adopted</span> on E4B: mean 0.037, same as S0; 31B stays at 0.2</td></tr>
+      <tr><td><code>include_thoughts</code></td><td><code>sampling.yaml</code></td><td>Whether old thinking stays in the history (card says it shouldn't)</td><td><span class="pill no">E11 rejected</span> false turns thinking off</td></tr>
+      <tr><td>Tool list</td><td><code>agent.yaml</code></td><td>Which of the 9 tools each agent may call</td><td><span class="pill mid">E5</span> finder without edit tools</td></tr>
+      <tr><td>Agent structure</td><td><code>agent.yaml</code>, <code>sub_agents/</code></td><td>Single loop, Sequential pipeline, Loop, AgentTool helpers</td><td><span class="pill mid">E5, E5b</span> changed behaviour, not score</td></tr>
+      <tr><td>Skills</td><td><code>skills/</code></td><td>Instructions and scripts loaded on demand</td><td><span class="pill no">E9</span> the skill was never opened</td></tr>
+      <tr><td>Model size</td><td><code>model:</code></td><td>31B, 12B, E4B or E2B; one for all agents</td><td><span class="pill ok">31B + E4B</span> E10 and S0</td></tr>
+      <tr><td>LoRA adapters</td><td><code>adapters/</code></td><td>Retrained habits; per-agent adapters allowed</td><td><span class="pill no">S1v2 failed</span> L0, S1 and S1v2 all closed; S1v2 was 2× slower per step</td></tr>
+    </tbody>
+  </table></div>
+  <h3>The 9 tools, and how Gemma used them</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Does</th><th>Notes from our runs</th></tr></thead>
+    <tbody>
+      <tr><td><code>run_command</code></td><td>Bash in <code>/workspace</code>; output cut at 5,000 chars</td><td>The workhorse: grep, running scripts and tests</td></tr>
+      <tr><td><code>read_file</code></td><td>Up to 150 lines / 10,000 chars per call</td><td>About 1,500–2,000 tokens per full read; reads fill the context fastest</td></tr>
+      <tr><td><code>edit_file</code></td><td>Exact search-and-replace</td><td>Fails if <code>old_string</code> isn't unique; keep edits small</td></tr>
+      <tr><td><code>write_file</code></td><td>Create or overwrite a file</td><td>Mostly used for repro scripts, often before any real edit</td></tr>
+      <tr><td><code>submit_patch</code>, <code>get_status</code></td><td>Finish; check budget</td><td>Free (don't count as tool calls)</td></tr>
+      <tr><td><code>get_code_neighbors</code>, <code>search_similar_code</code>, <code>get_code_subgraph</code></td><td>Call graph and embeddings search</td><td>Rarely used (16 calls in 185 attempts). Graph found the right file on 8/30 tasks vs grep 11/30. <code>get_code_subgraph</code> takes a list, which the forum links to a parser freeze.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Hard limits: zip ≤ 3 GiB including adapters; LoRA rank ≤ 128; <code>.safetensors</code> only; no Python except skill scripts in the sandbox; 32,768 tokens per model request.</p>
+  <details class="check"><summary>Check yourself: name two levers that cost no GPU training at all but have never been tested by us.</summary>
+    <div>Any two of: the time/call budget, temperature, <code>include_thoughts</code>, model size (12B/E4B), skills. All are config changes.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="levers"> I've got this</label>
+</section>
+
+<!-- ============ 06 SAMPLE ============ -->
+<section id="sample" class="wide">
+  <p class="kicker">Chapter 06</p>
+  <h2>The sample submission, line by line</h2>
+  <p class="oneline">The official sample is <mark>a working but untuned starting point</mark>: its budget is a smoke test and its LoRA files are placeholders.</p>
+<pre><span class="k">name</span>: swe_baseline_agent
+<span class="k">model</span>: gemma-4-31b-it-qat-w4a16-ct      <span class="c"># one base model for the whole submission</span>
+<span class="k">adapter</span>: main_lora                       <span class="c"># LoRA folder under adapters/ (a dummy here)</span>
+<span class="k">instruction</span>: !include prompts/system.md  <span class="c"># the job description</span>
+<span class="k">tools</span>:
+  - run_command      <span class="c"># bash in /workspace</span>
+  - read_file        <span class="c"># 150-line window</span>
+  - edit_file        <span class="c"># search-and-replace</span>
+  - write_file
+  - get_status       <span class="c"># free: budget left</span>
+  - submit_patch     <span class="c"># free: ends the task</span>
+  - get_code_neighbors
+  - search_similar_code
+  - get_code_subgraph
+  - <span class="k">agent_tool</span>:                          <span class="c"># a helper agent used like a tool</span>
+      config_path: sub_agents/code_analyzer.yaml
+      skip_summarization: true          <span class="c"># its reading stays out of the main context</span>
+<span class="k">generate_content_config</span>: !include configs/sampling.yaml
+<span class="c"># sampling.yaml: temperature 0.2, top_p 0.95, max_output_tokens 16384,</span>
+<span class="c">#                thinking_budget 4096, include_thoughts true</span></pre>
+  <div class="grid2">
+    <div class="card"><h3>What the design does</h3><ul>
+      <li>A coder agent owns the loop and makes the edits.</li>
+      <li>A read-only analyzer helper can explore and report back, keeping its reads out of the coder's context.</li>
+      <li>The prompt pushes for speed and targeted tests.</li>
+    </ul></div>
+    <div class="card"><h3>What is only a placeholder</h3><ul>
+      <li>Budget: 10 tool calls and 1 minute. Proves it runs, nothing more.</li>
+      <li>Both LoRA adapters are rank 4 on one layer (217 KB): format examples.</li>
+      <li>Gemma called the helper agent <b>once in 185 task attempts</b>, so we removed it.</li>
+    </ul></div>
+  </div>
+  <div class="us"><b class="tag">What this means for us</b>
+    <p>Our kept version (E2) is this sample with: the official prompt, budgets of 4.5 min / 100 calls / 120 s per command, <code>max_output_tokens: 8192</code>, the dummy adapters and the helper removed. That is what scored 0.12.</p>
+  </div>
+  <details class="check"><summary>Check yourself: why might the helper agent be a good idea that still never helps?</summary>
+    <div>The idea (keep exploration out of the main context) is sound, but Gemma decides whether to call it, and it almost never did. A good structure the model ignores is the same as no structure; E5 made the split mandatory instead.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="sample"> I've got this</label>
+</section>
+
+<!-- ============ 07 DATA ============ -->
+<section id="data" class="wide">
+  <p class="kicker">Chapter 07</p>
+  <h2>The data</h2>
+  <p class="oneline">129 practice tasks with answers, of which <mark>71 work fairly in Kaggle notebooks</mark>. The hidden tasks come from different repositories.</p>
+  <div class="stats">
+    <div class="stat"><b>129</b><span>practice tasks with answers</span></div>
+    <div class="stat"><b>71</b><span>fair in notebooks (our controls run)</span></div>
+    <div class="stat"><b>13</b><span>median lines changed</span></div>
+    <div class="stat"><b>1</b><span>median files touched</span></div>
+  </div>
+  <div class="bars" role="img" aria-label="Tasks per repository: FastAPI 67, Rich 48, Requests 13, httpx 1.">
+    <div class="bar"><span>fastapi/fastapi</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="n">67</span></div>
+    <div class="bar"><span>Textualize/rich</span><div class="track"><div class="fill" style="width:71.6%"></div></div><span class="n">48</span></div>
+    <div class="bar"><span>psf/requests</span><div class="track"><div class="fill" style="width:19.4%"></div></div><span class="n">13</span></div>
+    <div class="bar"><span>encode/httpx</span><div class="track"><div class="fill" style="width:1.5%"></div></div><span class="n">1</span></div>
+  </div>
+  <ul>
+    <li><b>Hidden repos differ.</b> Kaggle staff: none of the practice repos are in the test set, and every hidden task passes with its gold patch. Build general skill; repo tips don't transfer.</li>
+    <li><b>Why only 71 are fair.</b> In the rest, even the real fix fails or no fix is needed, because of missing packages or tests that hit an installed copy of the library. Our controls run checked every task three times (128 of 129 gave the same verdict each time).</li>
+    <li><b>Our splits.</b> <code>practice30</code> (development, 30 tasks) and <code>heldout41</code> (41 tasks, drawn with a recorded seed, used once).</li>
+    <li><b>Code graphs and embeddings</b> are provided per repository for the three graph tools.</li>
+    <li><b>External data is allowed</b> if public and free. A public set of fresh SWE tasks (FreshSWE-Py, 4.6 GB) could add tasks for training data or testing.</li>
+  </ul>
+  <div class="us"><b class="tag">What this means for us</b>
+    <p>For LoRA we need many solved trajectories. 71 fair tasks is a small pool, and a LoRA trained on them must be tested on tasks it never saw. That is the main reason to consider external tasks.</p>
+  </div>
+  <details class="check"><summary>Check yourself: why can't we just train on all 129 tasks and test on the leaderboard?</summary>
+    <div>The leaderboard is a single noisy run on ~58 tasks, scored once per day. A gain smaller than ~10 points is invisible there. We need our own held-out tasks to tell whether the adapter learned skill or memorised practice tasks.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="data"> I've got this</label>
+</section>
+
+<p class="part">Part 2 · The field</p>
+
+<!-- ============ 08 LINEAGE ============ -->
+<section id="lineage">
+  <p class="kicker">Chapter 08</p>
+  <h2>The research behind it</h2>
+  <p class="oneline">This competition is <mark>a small-model, offline version of SWE-bench</mark>. Its history tells you which ideas are proven.</p>
+  <div class="lineage">
+    <div class="item"><div class="yr">2022</div><div class="t">ReAct</div><div class="why">Reason and act in one loop. <b>The harness is a ReAct loop.</b></div></div>
+    <div class="item"><div class="yr">2023</div><div class="t">SWE-bench</div><div class="why">Real GitHub issues graded by hidden tests. <b>Our grading is copied from it.</b></div></div>
+    <div class="item"><div class="yr">2024</div><div class="t">SWE-agent</div><div class="why">Tool design matters as much as the model. <b>The 150-line view and edit tool come from this.</b></div></div>
+    <div class="item"><div class="yr">2024</div><div class="t">Agentless</div><div class="why">Fixed localise → repair → validate pipeline. <b>Our E5 finder → fixer was this idea.</b></div></div>
+    <div class="item"><div class="yr">2024–25</div><div class="t">OpenHands, mini-SWE-agent</div><div class="why">A full platform, and a ~100-line bash-only agent. <b>The 0.24 recipe is close to the minimal style.</b></div></div>
+    <div class="item"><div class="yr">2024–25</div><div class="t">Code-graph search (RepoGraph, LocAgent)</div><div class="why">A map of who calls whom. <b>Our three graph tools.</b> Untuned models use them poorly.</div></div>
+    <div class="item"><div class="yr">2024–25</div><div class="t">SWE-Gym, SWE-smith, SWE-RL</div><div class="why">Train on trajectories that passed the tests, or with RL. <b>What the LoRA slot allows.</b> SWE-Gym: 491 trajectories, +13.6 points on a 32B model.</div></div>
+    <div class="item"><div class="yr">2025</div><div class="t">AgentIF</div><div class="why">Models follow rules in agent prompts poorly. <b>Matches our E3/E3.1.</b></div></div>
+  </div>
+  <p class="note">Scaffolds, training recipes and what fits our limits are compared in T2A chapter 07b.</p>
+  <label class="gotit"><input type="checkbox" data-done="lineage"> I've got this</label>
+</section>
+
+<!-- ============ 09 OTHERS ============ -->
+<section id="others" class="wide">
+  <p class="kicker">Chapter 09</p>
+  <h2>What other competitors found</h2>
+  <p class="oneline">The forum is a free research lab, but <mark>every claim is one team's noisy run</mark>. Treat these as leads to test, not facts.</p>
+  <div class="verdict">
+    <div><div class="lbl">Top score</div><div class="val">0.29</div><p>One team, 17 of 58 (15 Nov)</p></div>
+    <div><div class="lbl">Big tie</div><div class="val">0.22</div><p>96 teams; 13 more at 0.24. Mostly lucky draws (chapter 18)</p></div>
+    <div><div class="lbl">Us</div><div class="val y">0.18 · 0.05</div><p>31B best (E7); E4B (S0)</p></div>
+    <div><div class="lbl">Small-model top</div><div class="val">0.12</div><p>2 teams; about 105 at 0.08; one task ≈ 0.017</p></div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Finding</th><th>Source</th><th>Our read</th></tr></thead>
+    <tbody>
+      <tr><td>8 min / 28 calls / 240 s budget + strict call plan = 0.24; a lower-budget version scored 0.13</td><td>Public notebooks (Nov)</td><td><span class="pill ok">likely real</span> matches our timeouts. Chapter 10.</td></tr>
+      <tr><td>The same zip scored 0.18, then 0.01</td><td>Forum, 1 Nov</td><td><span class="pill ok">real</span> server stalls happen; never judge on one LB run</td></tr>
+      <tr><td>List-valued tool arguments can freeze the vLLM server for the rest of a run</td><td>Forum</td><td><span class="pill mid">plausible</span> avoid <code>get_code_subgraph</code></td></tr>
+      <tr><td>ADK compaction drops tool calls and results from the summary</td><td>Forum, 1 Nov</td><td><span class="pill ok">consistent</span> with our re-reads after compaction</td></tr>
+      <tr><td><code>ParallelAgent</code> with tools is broken in ADK 1.36</td><td>Forum + host reply</td><td><span class="pill ok">confirmed</span> keep sub-agents sequential or tool-free</td></tr>
+      <tr><td>LoRA on E4B learned style (shorter runs), not skill; only localisation-only SFT helped</td><td>Forum, 29 Oct</td><td><span class="pill mid">plausible</span> design LoRA carefully, measure on held-out</td></tr>
+      <tr><td>Temperature 0.2 causes repeat loops; 0.6–1.0 better</td><td>Community (Oct)</td><td><span class="pill mid">untested</span> model card also says 1.0</td></tr>
+      <tr><td>Prose instructions instead of literal shell commands cut garbled tool calls 31% → 5%</td><td>Community (Oct)</td><td><span class="pill mid">untested</span></td></tr>
+      <tr><td>12B needs <code>--hf-overrides</code>; fixed in the latest wheelhouse and scorer</td><td>Host</td><td><span class="pill ok">confirmed</span> check before a 12B run</td></tr>
+      <tr><td>Three public entries with identical 8 min / 240 s / 8192 configs score 0.05–0.20; only model size separates them (31B 0.18–0.20, E4B + LoRA 0.01–0.05)</td><td>Config-audit notebook, 3 Nov</td><td><span class="pill mid">plausible</span> the budget is the floor, not the win; small models look hard</td></tr>
+      <tr><td>31B with Budget-Fit: 144 s and 5.0k tokens per task (3/8 solved); 12B at 5 min: 253 s and 16.2k tokens (1/8)</td><td>Community "LoRA verification kit", 8 tasks</td><td><span class="pill mid">small sample</span> the 12-hour limit is not a risk at 8 min; 12B is wordier, not faster per task</td></tr>
+      <tr><td>1,670 public solved runs for LoRA (103 by Gemma-31B itself); the kit's own short LoRA test had lower loss but solved fewer tasks; adapter scale 2.0 caused loops</td><td>Same kit; forum 750713</td><td><span class="pill mid">data real, gain unproven</span> usable for our LoRA pilot</td></tr>
+      <tr><td>After about 15 attempts: prompt constraints on behaviour mostly don't work; fixing mechanical tool-call errors does</td><td>Forum, 3 Nov</td><td><span class="pill ok">consistent</span> with our paper</td></tr>
+      <tr><td>The budget warning appears only in the last 10 calls, never below 20</td><td>Config-audit notebook; <b>we verified it</b> in <code>swegemma/tools/base.py:47-56</code></td><td><span class="pill ok">confirmed</span> at 100 calls our agent never saw it</td></tr>
+    </tbody>
+  </table></div>
+  <h3>What published research adds (4 Nov sweep)</h3>
+  <ul>
+    <li><b>Budget awareness:</b> a bigger budget alone doesn't help; a running "budget left" signal does (Budget Tracker, Google DeepMind, arXiv 2511.17006).</li>
+    <li><b>Turn limits:</b> solve rate is low with too few turns and flat or worse with too many (SWE-Lego, SWE-smith).</li>
+    <li><b>Overthinking:</b> "analysis paralysis" goes with lower solve rates, especially in reasoning models (arXiv 2502.08235). That is our never-edited pile.</li>
+    <li><b>Fine-tuning:</b> a few hundred solved runs gave +14 points on a 32B model (SWE-Gym), but with strong teachers and more than a light LoRA. No published SWE-bench score for Gemma 4 yet.</li>
+  </ul>
+  <h3>Small-model (E4B) evidence from other teams (15 Nov)</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Finding</th><th>Source</th><th>Our read</th></tr></thead>
+    <tbody>
+      <tr><td>Six E4B prompt variants scored 3–5 of 58; no edit beat noise. 51 of 57 failures were a wrong patch submitted early. A public E4B LoRA solved one fewer and ran 48% slower.</td><td>Public notebook</td><td><span class="pill ok">consistent</span> with S0 and S0b: fast and wrong; prompts don't fix it</td></tr>
+      <tr><td>Test-loop prompt 0.08 then 0.05; temperature 0.6 scored 0.03; "no submit in the first 3 minutes" 0.01</td><td>Forum</td><td><span class="pill ok">consistent</span> with S2: forcing more checking doesn't help</td></tr>
+      <tr><td>E4B fine-tuned on public trajectories, teacher runs, or its own successes did not beat the base model</td><td>Forum (two threads)</td><td><span class="pill ok">confirmed</span> S1 matched this, and so did S1v2 with fixed data (21 Nov)</td></tr>
+      <tr><td>Issue mentions + BM25 put the right file first 39% of the time, top-10 76%; E4B choosing among the top 10 reaches 58%</td><td>Public notebook</td><td><span class="pill ok">consistent</span> with L1: E4B's own first pick (63%) is already better</td></tr>
+      <tr><td>Budget, thinking and prompt ablations on E4B: 0.01 to 0.08, single runs</td><td>Public notebook</td><td><span class="pill mid">noise</span> no public E4B config credibly beats 0.08</td></tr>
+      <tr><td>Skill-only bundles scored 0.00; <code>run_skill_script</code> can trigger the parser freeze</td><td>Forum</td><td><span class="pill ok">avoid</span> no skills in our submissions</td></tr>
+      <tr><td>A prompt "first call X" was skipped in 11 of 16 tasks; a SequentialAgent step ran in 47 of 48</td><td>Forum</td><td><span class="pill ok">consistent</span> with our paper: structure holds, asking doesn't</td></tr>
+    </tbody>
+  </table></div>
+  <h3>How big the noise is</h3>
+  <ul>
+    <li><b>Identical files vary by about 1.6 tasks</b> (standard deviation). One public config scored 0.20 down to 0.13 with no change. Our unchanged E10 zip scored 0.17 and 0.13.</li>
+    <li><b>The most-run public config averages 10 of 58</b> (about 0.17) over 10 draws. The most-voted one scored 0.22 once, then 7–10 of 58.</li>
+    <li><b>The only public "0.24" bundle</b> re-ran once past 12 hours (no score) and once at 0.15.</li>
+    <li><b>On E4B</b> an unchanged zip scored 0.08 then 0.06. So a 2-task gain needs several runs to show.</li>
+  </ul>
+  <h3>Research on small coding agents (15 Nov sweep)</h3>
+  <ul>
+    <li><b>Small data, small gain:</b> with about 100 teacher runs, a 7B student gains 1–3 points (SWE-Gym). Every sub-10B model above 20% on SWE-bench Verified used 18,000 or more trajectories.</li>
+    <li><b>Tricks that help:</b> cap runs per task (SWE-smith), keep the thinking text in the targets (R2E-Gym, 34.4% vs 30.4%), mask turns that caused tool errors (SWE-Lego, +2 points), drop repetitive runs.</li>
+    <li><b>Self-distillation hurts:</b> training on the student's own successes did not help in SWE-Gym.</li>
+    <li><b>Google's own recipe:</b> LoRA rank 16–32, alpha 2 × rank, learning rate 2e-4, about 3 passes, chat-template examples, thinking kept. Sampling: temperature 1.0, top_p 0.95, top_k 64. S1v2 and S4 follow these.</li>
+  </ul>
+  <details class="check"><summary>Check yourself: a team posts "0.18 → 0.24 after my new prompt". What two questions do you ask?</summary>
+    <div>(1) Did anything else change, like budget, model or temperature? (2) How many runs? With ~58 tasks and same-zip swings of several tasks (sometimes far more), one run can't separate a +0.06 gain from luck.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="others"> I've got this</label>
+</section>
+
+<!-- ============ 10 RECIPE ============ -->
+<section id="recipe" class="wide">
+  <p class="kicker">Chapter 10</p>
+  <h2>The 0.24 recipe, dissected</h2>
+  <p class="oneline">The public 0.24 notebook uses our model and our tools. What differs is <mark>the budget and a call plan that forces an early edit</mark>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Setting</th><th>Ours (E2, 0.12)</th><th>Public 0.24</th></tr></thead>
+    <tbody>
+      <tr><td>Model</td><td>31B</td><td>31B</td></tr>
+      <tr><td>Time per task</td><td class="num">4.5 min</td><td class="num"><b>8 min</b></td></tr>
+      <tr><td>Tool calls per task</td><td class="num">100</td><td class="num"><b>28</b></td></tr>
+      <tr><td>Per command timeout</td><td class="num">120 s</td><td class="num">240 s</td></tr>
+      <tr><td>Max turns</td><td class="num">default</td><td class="num">80</td></tr>
+      <tr><td>Temperature / thinking / output</td><td>0.2 / 4,096 / 8,192</td><td>0.2 / 4,096 / 8,192</td></tr>
+      <tr><td>Graph tools</td><td>available</td><td>available but prompt says never use</td></tr>
+      <tr><td>Prompt</td><td>official sample prompt</td><td>"Call plan": read by call 8, <b>edit by call 12</b>, verify by 20, then only check and submit</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Why it plausibly works, using our own data</h3>
+  <ul>
+    <li><b>More time per task.</b> 17 of our 30 E2 tasks ran to within 30 s of the 4.5-minute cap. Several were on the right track (T2A 06c).</li>
+    <li><b>A call cap switches on the budget warning.</b> The harness warns only in the last 10 calls. At 28 calls the warning starts at call 19; at our 100 it never came. (Correction, 4 Nov: we first called the cap "mostly a safety valve for 12 hours". The harness code shows it is also a hurry-up signal. Community timing, 144 s per task, shows the 12 hours were never at risk.)</li>
+    <li><b>The edit deadline attacks our biggest failure pile:</b> 11 of 17 E2 failures never edited a source file.</li>
+    <li><b>Fewer calls = less context</b>, so compaction (which fired in 22 of 30 tasks) comes later or not at all.</li>
+  </ul>
+  <h3>What it does not tell us</h3>
+  <ul>
+    <li>Which part matters: time, the call cap, or the prompt. Three changes at once.</li>
+    <li>Whether it's 0.24 by skill or by a lucky run: we've seen 0.18 → 0.01 on a resubmitted zip.</li>
+    <li>Whether the "edit by call 12" rule is followed. Our paper found prompt rules are followed literally but don't change habits.</li>
+  </ul>
+  <div class="us"><b class="tag">What this means for us</b>
+    <p>This is the cheapest likely gain available. We test it as <b>E7: the budget block only</b>, with the official prompt kept, so the call-plan prompt can be measured separately later. The mechanism checks (did the first edit come after the call-19 warning, did tasks hit the 8-minute wall or the 28-call cap) tell us <i>why</i> it works instead of just copying it.</p>
+  </div>
+  <details class="check"><summary>Check yourself: our paper says prompt rules barely work. Why might "edit by call 12" still help here?</summary>
+    <div>Because it is paired with a hard cap of 28 calls, which is enforced by the harness. Even if Gemma ignores the "call 12" wording, the cap ends exploration, and the edit-on-disk-counts rule means a late edit still scores. The structural limit does the real work; the prompt only nudges.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="recipe"> I've got this</label>
+</section>
+
+<p class="part">Part 3 · What we did (17–31 October)</p>
+
+<!-- ============ 11 METHOD ============ -->
+<section id="method" class="wide">
+  <p class="kicker">Chapter 11</p>
+  <h2>Our method</h2>
+  <p class="oneline">Change <mark>one thing at a time</mark>, measure on the same tasks and hardware, write predictions down first, and confirm once on tasks we never tuned on.</p>
+  <ul>
+    <li><b>Development set:</b> practice30, 30 fair tasks chosen to range from tiny to large fixes.</li>
+    <li><b>Held-out set:</b> heldout41, drawn with a recorded seed, run once per milestone.</li>
+    <li><b>Pooled reference:</b> several near-identical runs of the kept version, so one lucky run doesn't set the bar.</li>
+    <li><b>Keep rule:</b> gains minus losses ≥ 3 against the reference, or a clear fix of what was targeted beyond identical-run spread, without new losses.</li>
+    <li><b>Statistics:</b> exact paired McNemar test and bootstrap 95% interval for every comparison (<code>analysis/compare.py</code>).</li>
+    <li><b>Labels:</b> exploratory vs confirmatory. Only predictions written down before a run count as proof.</li>
+    <li><b>Behaviour, not just score:</b> from traces we measure compliance, first write, time per step, correct file found.</li>
+  </ul>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Standard</th><th>What we do</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Fair tasks only</td><td>Every task checked with the gold fix and with no fix, three times</td><td>SWE-bench</td></tr>
+      <tr><td>Untouched test set</td><td>heldout41, used once</td><td>SWE-agent; Blum &amp; Hardt</td></tr>
+      <tr><td>Pre-registration</td><td>Hypotheses and tests committed before runs (amendment A10)</td><td>NeurIPS checklist</td></tr>
+      <tr><td>Honest error bars</td><td>Paired tests, 95% intervals</td><td>Miller 2024, "Adding Error Bars to Evals"</td></tr>
+      <tr><td>Independent review</td><td>Methodology audit (19 Oct), code review (24 Oct), paper review (31 Oct)</td><td>Standard practice</td></tr>
+    </tbody>
+  </table></div>
+  <div class="us"><b class="tag">What this means for us</b>
+    <p>With 30 tasks and one run, only changes of roughly +10 points or more are visible. Small real gains exist but we can't see them without more runs. We spend GPU time on changes that could plausibly move ≥ 3 tasks.</p>
+  </div>
+  <details class="check"><summary>Check yourself: why compare "gains minus losses" rather than total solved?</summary>
+    <div>Totals hide churn. 13 → 14 might be +5 / −4 (mostly luck) or +1 / 0 (clean). Counting flips per task is what a paired test does.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="method"> I've got this</label>
+</section>
+
+<!-- ============ 12 BASELINE ============ -->
+<section id="baseline" class="wide">
+  <p class="kicker">Chapter 12</p>
+  <h2>Baseline and how it fails</h2>
+  <p class="oneline">The unchanged agent solved 11 of 30. <mark>Gemma is mostly slow, not mostly wrong</mark>: half the tasks ran out of time.</p>
+  <div class="bars" role="img" aria-label="Of 30 tasks: 11 solved, 15 ran out of time, 3 finished with a wrong fix, 1 context overflow.">
+    <div class="bar"><span>Solved</span><div class="track"><div class="fill" style="width:36.7%;background:var(--add)"></div></div><span class="n">11</span></div>
+    <div class="bar"><span>Ran out of time</span><div class="track"><div class="fill" style="width:50%;background:var(--warn)"></div></div><span class="n">15</span></div>
+    <div class="bar"><span>Finished, wrong fix</span><div class="track"><div class="fill" style="width:10%;background:var(--del)"></div></div><span class="n">3</span></div>
+    <div class="bar"><span>Context overflow</span><div class="track"><div class="fill" style="width:3.3%;background:var(--del)"></div></div><span class="n">1</span></div>
+  </div>
+  <h3>Five ways it failed (19 failures, read by hand)</h3>
+  <ul>
+    <li><b>Big fixes</b> (6): the plan was right, but 24–80 lines across files can't be written in 4.5 minutes at ~31 tokens/s.</li>
+    <li><b>Vague reports</b> (6): a few words and a link; it re-read files without committing to a guess.</li>
+    <li><b>Overthinking</b> (3): one silent thinking burst of over two minutes.</li>
+    <li><b>Wrong fix</b> (3): finished, but behaviour differed from what the hidden test checks.</li>
+    <li><b>Trusting old tests</b> (1): existing tests passed, so it concluded nothing was broken.</li>
+  </ul>
+  <h3>Where failures happen (85 failed attempts, 5 runs, corrected definitions)</h3>
+  <div class="bars" role="img" aria-label="Of 85 failed attempts: 50 never edited source, 14 edited the wrong files, 21 edited the right files but the fix was wrong.">
+    <div class="bar"><span>No source edit</span><div class="track"><div class="fill" style="width:59%;background:var(--del)"></div></div><span class="n">50</span></div>
+    <div class="bar"><span>Wrong files</span><div class="track"><div class="fill" style="width:16%;background:var(--warn)"></div></div><span class="n">14</span></div>
+    <div class="bar"><span>Right file, wrong fix</span><div class="track"><div class="fill" style="width:25%;background:var(--accent)"></div></div><span class="n">21</span></div>
+  </div>
+  <div class="us"><b class="tag">What this means for us</b>
+    <p>About 3 in 4 failures happen before the fix itself: no source edit, or the wrong place. The single biggest pile is "never edited", which is what both the budget and the edit deadline in chapter 10 attack.</p>
+  </div>
+  <details class="check"><summary>Check yourself: if we doubled Gemma's speed, which failure groups would shrink?</summary>
+    <div>Big fixes and overthinking directly (more tokens per minute), and some "no source edit" cases that were on track. Vague reports and wrong fixes wouldn't change much: they need better decisions, not more time.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="baseline"> I've got this</label>
+</section>
+
+<!-- ============ 13 EARLY ============ -->
+<section id="early" class="wide">
+  <p class="kicker">Chapter 13</p>
+  <h2>E0 to E3.1: noise, crashes, thinking, prompts</h2>
+  <p class="oneline">The first week taught <mark>how big luck is, what actually costs time, and that prompt rules are requests, not guarantees</mark>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Run</th><th>The one change</th><th>Result</th><th>Verdict</th><th>Lesson</th></tr></thead>
+    <tbody>
+      <tr><td>Baseline</td><td>Official agent, 4.5 min/task</td><td class="num">11/30</td><td><span class="pill lo">reference</span></td><td>Half the tasks time out. LB 0.12.</td></tr>
+      <tr><td>E0</td><td>Nothing (repeat)</td><td class="num">12/30</td><td><span class="pill lo">noise</span></td><td>3 of 30 tasks flip between identical runs: ~10% is luck.</td></tr>
+      <tr><td>E2</td><td>Max output 16,384 → 8,192</td><td class="num">13/30</td><td><span class="pill ok">kept</span></td><td>Context crashes 4 → 0, no loss. LB 0.12.</td></tr>
+      <tr><td>E1</td><td>Thinking 4,096 → 2,048</td><td class="num">net +1</td><td><span class="pill no">not kept</span></td><td>Only ~2% of steps think that long; time is lost to many ordinary steps.</td></tr>
+      <tr><td>E3</td><td>Prompt v2 ("first edit by step 8")</td><td class="num">14/30</td><td><span class="pill mid">inconclusive</span></td><td>Rule mostly ignored: wrote <code>/tmp</code> scripts first, edits came later.</td></tr>
+      <tr><td>E3.1</td><td>"A <code>/tmp</code> script is not an edit"</td><td class="num">15 · 13</td><td><span class="pill mid">not adopted</span></td><td>Scripts moved to <code>/tmp</code> as told; habit of scripting first stayed.</td></tr>
+      <tr><td>E4</td><td>Remove the helper agent</td><td>—</td><td><span class="pill lo">cancelled</span></td><td>Helper called once in 185 attempts; just drop it.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="us"><b class="tag">What this means for us</b>
+    <p>Two lessons carry forward. A diagnosis can be right about the worst cases (huge thinking bursts) and wrong about where most time goes (many small steps). And a model can follow the letter of a rule while its habit continues. Both point away from prompt tweaks and toward budgets, structure and training.</p>
+  </div>
+  <details class="check"><summary>Check yourself: why did E2 count as "kept" with a +0 net gain?</summary>
+    <div>Its target was a mechanical failure (context crashes that threw away finished work), and it removed all 4 crashes without new losses. The keep rule allows a clear fix of the targeted problem even when the score change is within noise.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="early"> I've got this</label>
+</section>
+
+<!-- ============ 14 STRUCTURE ============ -->
+<section id="structure" class="wide">
+  <p class="kicker">Chapter 14</p>
+  <h2>Prompt vs structure: E5, E5b, ORACLE</h2>
+  <p class="oneline">If asking doesn't change behaviour, <mark>build the rule into the agent's structure</mark>: a finder that can't edit, then a fixer.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 900 330" role="img" aria-label="Today one agent has all tools and often writes test scripts before editing. In E5 a finder step with no edit tools hands the file, function and plan to a fixer step with the same tools as today; both steps share one 4.5-minute clock.">
+      <defs><marker id="a19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+      <g font-family="JetBrains Mono, monospace" font-size="12" letter-spacing=".06em">
+        <text x="20" y="22" fill="var(--muted)">E2 · ONE AGENT</text>
+        <text x="20" y="176" fill="var(--accent)">E5 · FIND, THEN FIX</text>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="20" y="52" width="120" height="56" rx="8"/>
+        <rect x="190" y="42" width="260" height="76" rx="8"/>
+        <rect x="520" y="30" width="210" height="40" rx="8" stroke="var(--warn)" stroke-dasharray="5 4"/>
+        <rect x="520" y="90" width="210" height="40" rx="8" stroke="var(--add)"/>
+        <rect x="20" y="202" width="120" height="56" rx="8"/>
+        <rect x="190" y="192" width="200" height="76" rx="8" stroke="var(--accent)" stroke-width="2.5"/>
+        <rect x="540" y="192" width="200" height="76" rx="8" stroke="var(--accent)" stroke-width="2.5"/>
+        <rect x="790" y="208" width="95" height="44" rx="8" stroke="var(--add)"/>
+      </g>
+      <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle">
+        <text x="80" y="85" font-weight="600">Bug report</text>
+        <text x="320" y="74" font-weight="600">One Gemma agent</text>
+        <text x="320" y="96" font-size="11" opacity=".75">all tools · can edit at any step</text>
+        <text x="625" y="55" font-size="12" fill="var(--warn)">test scripts first</text>
+        <text x="625" y="115" font-size="12" fill="var(--add)">edit → submit_patch</text>
+        <text x="80" y="235" font-weight="600">Bug report</text>
+        <text x="290" y="218" font-weight="600" fill="var(--accent)">Step 1 · Finder</text>
+        <text x="290" y="238" font-size="11" opacity=".75">read · search · grep</text>
+        <text x="290" y="256" font-size="11" fill="var(--del)">no edit tools</text>
+        <text x="640" y="218" font-weight="600" fill="var(--accent)">Step 2 · Fixer</text>
+        <text x="640" y="238" font-size="11" opacity=".75">same tools as E2</text>
+        <text x="640" y="256" font-size="11" fill="var(--add)">edit → submit_patch</text>
+        <text x="837" y="235" font-size="12" fill="var(--add)">patch</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#a19)">
+        <line x1="140" y1="80" x2="186" y2="80"/>
+        <line x1="450" y1="68" x2="516" y2="52"/>
+        <line x1="450" y1="94" x2="516" y2="108"/>
+        <line x1="140" y1="230" x2="186" y2="230"/>
+        <line x1="390" y1="230" x2="536" y2="230"/>
+        <line x1="740" y1="230" x2="786" y2="230"/>
+      </g>
+      <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+        <text x="463" y="220">hands over</text>
+        <text x="465" y="250" font-size="10" opacity=".75">file · function · plan</text>
+      </g>
+      <g stroke="var(--muted)" stroke-width="1.5" fill="none">
+        <line x1="190" y1="290" x2="740" y2="290"/><line x1="190" y1="284" x2="190" y2="296"/><line x1="740" y1="284" x2="740" y2="296"/>
+      </g>
+      <text x="465" y="314" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="11.5" text-anchor="middle">one shared clock for both steps: 4.5 minutes and 100 tool calls</text>
+    </svg>
+    </div>
+    <figcaption><b>The one change in E5.</b> "Find first" is built into the finder's toolset instead of requested in words. E5b went further: the finder gets no tools at all and answers in one reply, like the first step of Agentless.</figcaption>
+  </figure>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Development (practice30)</th><th>E2 (kept)</th><th>E3.1 ×2 (rule in prompt)</th><th>E5 (finder → fixer)</th><th>E5b (one-reply finder)</th><th>ORACLE (told the files)</th></tr></thead>
+    <tbody>
+      <tr><td>Solved / 30</td><td class="num">13</td><td class="num">15 · 13</td><td class="num">10</td><td class="num">12 · 11</td><td class="num">14 · 13</td></tr>
+      <tr><td>First write was real source</td><td class="num">26%</td><td class="num">38%</td><td class="num">10 of 13</td><td class="num">55%</td><td class="num">44%</td></tr>
+      <tr><td>Finder time (median)</td><td>—</td><td>—</td><td class="num">177 s</td><td class="num">11 s</td><td>—</td></tr>
+      <tr><td>No source edit</td><td class="num">11</td><td class="num">6 · 10</td><td class="num">18</td><td class="num">12 · 12</td><td class="num">6 · 8</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Asking is followed literally:</b> scripts went to <code>/tmp</code> exactly as told; starting with real source barely moved (38% vs 26%, not significant).</li>
+    <li><b>Structure changes behaviour on dev:</b> real-source-first jumped with the finder (significant on dev). A tool-call limit written in the finder's prompt was ignored (177 s); removing its tools bounded it by construction (11 s).</li>
+    <li><b>The score didn't move.</b> Even told the right files, ORACLE solved 13–14. At 4.5 minutes, the bottleneck is writing a correct fix in time, not finding where.</li>
+    <li><b>Graph vs grep (free check):</b> graph found the right file on 8/30 tasks, grep on 11/30, together 15/30. E6 (graph finder) was not run.</li>
+  </ul>
+  <div class="callout"><b>Correction (24 Oct, after code review)</b>Our first measure counted any file outside <code>/tmp</code> as "real code", but Gemma usually writes <code>reproduce_issue.py</code> at the repo root. We fixed the definition (real source = a file in the package folders), recomputed every run, and withdrew a claim that the prompt rule "backfired". Checking your measurement code is part of the method.</div>
+  <details class="check"><summary>Check yourself: ORACLE was told the right files and still solved only 13–14. What does that rule out?</summary>
+    <div>That localisation is the main bottleneck under a 4.5-minute budget. A perfect finder adds little when the fixer still runs out of time or writes the wrong change.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="structure"> I've got this</label>
+</section>
+
+<!-- ============ 15 HELDOUT ============ -->
+<section id="heldout" class="wide">
+  <p class="kicker">Chapter 15</p>
+  <h2>Held-out week and the paper</h2>
+  <p class="oneline">On 41 tasks we had never tuned on, <mark>the literal-compliance result held, the structure result did not</mark>, and no arm moved the score. We published exactly that.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Pre-registered claim (41 held-out tasks, one run per arm)</th><th>Result</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>C1 · The prompt rule is followed to the letter (scratch scripts go to <code>/tmp</code>)</td><td>20/20 scratch-first tasks under the rule vs 0/25 without (p &lt; 0.001)</td><td><span class="pill ok">pass</span></td></tr>
+      <tr><td>C2 · The planning stage makes the fixer start with real source more often</td><td>E5b 11/41 vs E2 10/41 (one-sided McNemar p = 0.50)</td><td><span class="pill no">fail</span> did not replicate</td></tr>
+      <tr><td>C3 · Location hints raise solves</td><td>Not tested (fixed-sequence stop after C2); estimate ORACLE − E2 = −4.9 points</td><td><span class="pill lo">not tested</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="stats">
+    <div class="stat"><b>14</b><span>E2 solved / 41</span></div>
+    <div class="stat"><b>13</b><span>E3.1 solved</span></div>
+    <div class="stat"><b>10</b><span>E5b solved</span></div>
+    <div class="stat"><b>12</b><span>ORACLE solved</span></div>
+  </div>
+  <h3>The paper</h3>
+  <p><b>"Asking vs. Adding a Stage: A Pre-Registered Test on a Gemma 4 Coding Agent"</b>. About 2,870 words, submitted to the Paper Track on 31 Oct. Its thesis: prompt rules give literal compliance; an added stage changed behaviour on development tasks, but that didn't replicate (the dev gain may have come from location information, since handing over the right files raised it about as much); a limit built into structure bounds behaviour reliably; nothing moved solve rates within what the design can detect.</p>
+  <ul>
+    <li>Public repo: <a href="https://github.com/kb2326/gemma4-ask-or-enforce">github.com/kb2326/gemma4-ask-or-enforce</a> (clean copy; no competition data).</li>
+    <li>Public notebook that reproduces every table: <a href="https://www.kaggle.com/code/karthickbalaje/asking-vs-adding-a-stage-reproduce-tables">asking-vs-adding-a-stage-reproduce-tables</a>.</li>
+    <li>An independent fresh reviewer rated Draft 3 about 6/10 ("solid, not likely a winner"); Draft 4 addressed the main points.</li>
+  </ul>
+  <div class="us"><b class="tag">What this means for us</b>
+    <p>The research question is answered and published. For the leaderboard, the paper's main lesson is negative but useful: neither prompt rules nor a planning stage moves the score under our budget. The levers left are budget, model, and training.</p>
+  </div>
+  <details class="check"><summary>Check yourself: why stop testing C3 after C2 failed, instead of testing it anyway?</summary>
+    <div>The pre-registered fixed-sequence procedure tests claims in order and stops at the first failure. That keeps the false-positive rate controlled across several tests. Testing C3 anyway and reporting a "win" would be cherry-picking.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="heldout"> I've got this</label>
+</section>
+
+<!-- ============ 16 LESSONS ============ -->
+<section id="lessons" class="wide">
+  <p class="kicker">Chapter 16</p>
+  <h2>Ten lessons from October</h2>
+  <p class="oneline">Everything above, <mark>compressed into what you'd say in an interview</mark>.</p>
+  <ol>
+    <li><b>Measure noise first.</b> 3 of 30 tasks flip between identical runs; the leaderboard once gave the same zip 0.18 and 0.01.</li>
+    <li><b>Time is tokens written.</b> Gemma 31B writes ~31 tokens/s; 85% of each step's time is writing (T2A 06c).</li>
+    <li><b>Most failures never edit.</b> 50 of 85 failed attempts changed no source file.</li>
+    <li><b>Prompt rules are followed literally, not in spirit.</b> Scripts moved to <code>/tmp</code>; the habit stayed.</li>
+    <li><b>Limits built into structure hold.</b> A tool-less finder always took ~11–14 s; a prompt limit was ignored.</li>
+    <li><b>Structure can't make a weak step strong.</b> The fixer kept its habits whatever came before it.</li>
+    <li><b>Finding isn't the bottleneck at 4.5 minutes.</b> Told the right files, Gemma still failed most tasks.</li>
+    <li><b>Development wins can vanish.</b> A significant dev effect didn't replicate on held-out tasks.</li>
+    <li><b>Check the measurement code.</b> A review changed a headline claim.</li>
+    <li><b>Untuned small models barely use graph tools.</b> Grep beat graph search 11 vs 8 files found, but they found different ones.</li>
+  </ol>
+  <label class="gotit"><input type="checkbox" data-done="lessons"> I've got this</label>
+</section>
+
+<p class="part">Part 4 · Now and next</p>
+
+<!-- ============ 17 NOW ============ -->
+<section id="now" class="wide">
+  <p class="kicker">Chapter 17 · updated 21 November</p>
+  <h2>Where we stand</h2>
+  <p class="oneline">Both tracks are finished. <mark>E10 (31B) and S0 (plain E4B) are the two finals.</mark> Every attempt to improve E4B failed its locked test, the last three on 21 Nov.</p>
+  <div class="verdict">
+    <div><div class="lbl">31B on the leaderboard</div><div class="val y">0.17 · 0.13</div><p>E10, the same zip twice (E7 scored 0.18). Final pick 1.</p></div>
+    <div><div class="lbl">E4B on the leaderboard</div><div class="val r">0.037</div><p>S0 mean of 3 runs. S4 also averaged 0.037, so it was not adopted. Final pick 2.</p></div>
+    <div><div class="lbl">Kaggle GPU quota</div><div class="val g">~24 h</div><p>About 5.5 of 30 h used this week. No experiments left to spend it on.</p></div>
+    <div><div class="lbl">Deadline</div><div class="val">11 days</div><p>2 Dec final selection by hand; 25 Nov entry and team merger</p></div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Track</th><th>Final pick</th><th>practice30</th><th>Public score</th><th>What happens next</th></tr></thead>
+    <tbody>
+      <tr><td>Main (31B)</td><td>E10: E8 settings, no placeholder adapters</td><td class="num">16/30</td><td class="num">0.17, 0.13</td><td>Done. Select by hand before 2 Dec.</td></tr>
+      <tr><td>Small model (E4B)</td><td>S0: plain E4B with E8 settings</td><td class="num">5/30</td><td class="num">0.05, 0.03, 0.03 (mean 0.037)</td><td>Done. Select by hand before 2 Dec.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>What happened on 21 Nov</h3>
+  <ul>
+    <li><b>S1v2 failed its loop check.</b> Both adapters (scale 2 and 1) loaded and changed the model, then ran out of time on 6 of 8 bugs: about 370 s per bug against a limit of 119 s (S0: 79.5 s). Each step took 2.2× as long, and it wrote about 3 times more per step than 31B itself, so it was not copying the teacher's length. The cause is unknown (most likely too little data: 15 bugs).</li>
+    <li><b>S5 (thinking budget 8,192): 4/30.</b> Net −1 against S0. E4B barely used the extra room (466 vs 478 output tokens per step).</li>
+    <li><b>S6 (thinking off): 4/30.</b> Net −1 and not faster. A forum report of a big gain did not reproduce on our harness.</li>
+    <li><b>Our own mistake, caught.</b> The 58 "unused" bugs planned for S1v2's final test held no fair task: 55 fail even with the real fix, 3 pass with no fix. All 71 fair bugs were already in practice30 and heldout41. No decision rested on it, because the loop check stopped S1v2 first. New rule: check any test set against the controls run before use.</li>
+  </ul>
+  <h3>What changed the week before (9–15 Nov)</h3>
+  <ul>
+    <li><b>S2 rejected (3/30).</b> A separate verify-and-fix step ran in every task, but E4B could not turn a failing test into a fix. It submitted with a red test 19 times (S0: 11).</li>
+    <li><b>S1 rejected (6/30, net +1, needed +3).</b> The LoRA taught E4B to search like 31B and to stop fixing. Tool errors went from 55 to 1,125 and it looped after its budget ran out.</li>
+    <li><b>A review of all E4B evidence</b> (ours and other teams'), then <b>L1</b>, a CPU check of file finding. Both say the same thing: E4B finds the right file fairly often but writes the wrong fix (chapter 18).</li>
+    <li><b>New leaderboard rule.</b> Daily submissions are now repeated measurements. A set-up is judged on the mean of at least 3 of its scores against the mean of at least 3 S0 scores.</li>
+    <li><b>Packaging moved to CPU.</b> Building a submission zip only copies text files, so those notebooks use no GPU quota.</li>
+    <li><b>S1v2 approved</b> as the last experiment: the S1 idea, rebuilt properly, trained on a rented GPU.</li>
+  </ul>
+  <h3>How one experiment runs now</h3>
+  <ol>
+    <li>Write the change and the locked prediction in the plan document before any run.</li>
+    <li>Build the kernel with the notebook builder and run the tests.</li>
+    <li>Evaluation runs on Kaggle (4 × L4, internet off). Training may run on a rented GPU (Jarvislabs); the data is deleted afterwards.</li>
+    <li>Download the output; run the trace analysis and <code>compare.py</code> against the reference.</li>
+    <li>Decide with the locked rule, log it, update both guides.</li>
+    <li>Package the zip on CPU; you run the submit command yourself.</li>
+  </ol>
+  <label class="gotit"><input type="checkbox" data-done="now"> I've got this</label>
+</section>
+
+<!-- ============ 18 WHY ============ -->
+<section id="why012" class="wide">
+  <p class="kicker">Chapter 18 · rewritten 15 November</p>
+  <h2>Why the small model is stuck, and what the 0.22 tie really is</h2>
+  <p class="oneline">E4B usually opens the right file, then <mark>writes the wrong fix and trusts its own test</mark>. On the main board, the big 0.22 tie is mostly lucky draws, not a secret recipe.</p>
+  <h3>E4B: fast, close, and wrong</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Evidence (S0 on practice30, plus L1)</th><th>Number</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>Calls before the first edit (median)</td><td class="num">2</td><td>It rushes: it edits almost at once</td></tr>
+      <tr><td>Share of its 8 minutes it uses</td><td class="num">16%</td><td>Time is not the limit (about 75 s of 480)</td></tr>
+      <tr><td>Its first file read is a gold file</td><td class="num">19 / 30</td><td>Better than any plain search method (at most 11)</td></tr>
+      <tr><td>Of those 19, solved</td><td class="num">4</td><td>Finding the file is not enough</td></tr>
+      <tr><td>Edited exactly the right files, still wrong</td><td class="num">8</td><td>The fix itself is the problem</td></tr>
+      <tr><td>Checkable failures where it changed a different function</td><td class="num">~10 / 12</td><td>Right file, wrong place inside it</td></tr>
+      <tr><td>Real fix was 41–137 lines; E4B wrote</td><td class="num">1–4 lines</td><td>Big fixes are out of reach</td></tr>
+      <tr><td>Its own test passed while the hidden tests failed</td><td class="num">6</td><td>Its tests check the wrong thing</td></tr>
+      <tr><td>Tool errors that were failed edits</td><td class="num">33 / 55</td><td>Exact-match editing is hard for it</td></tr>
+    </tbody>
+  </table></div>
+  <p>The lesson from ORACLE on 31B repeats here. <b>Writing the fix is the limit, not finding the file.</b> L1 puts a number on it: perfect file finding would be worth about +2 to +4 tasks at best, because E4B solves only 1 in 3 or 4 of the tasks where it is already in the right file.</p>
+  <h3>What the 0.22 tie on the main board really is</h3>
+  <div class="verdict">
+    <div><div class="lbl">Leader</div><div class="val">0.29</div><p>1 team, 17 of 58</p></div>
+    <div><div class="lbl">At 0.24</div><div class="val">13</div><p>teams (14 of 58)</p></div>
+    <div><div class="lbl">Tied at 0.22</div><div class="val y">96</div><p>teams (13 of 58); about 58 of them submitted 13–14 Nov</p></div>
+    <div><div class="lbl">Real average</div><div class="val">≈ 0.17</div><p>The most-run public config: 10.0 of 58 over 10 draws</p></div>
+  </div>
+  <ul>
+    <li><b>Identical files vary by about 1.6 tasks</b> (one standard deviation). With hundreds of teams submitting similar configs, many will hit 13 of 58 once.</li>
+    <li><b>The most-voted public config</b> scored 0.22 once, then 7, 7, 8, 9, 10, 10 and 10 of 58 (mean about 0.15).</li>
+    <li><b>The only public "0.24" bundle</b> was re-run: once it ran past 12 hours and scored nothing, once it scored 0.15.</li>
+    <li><b>Public 31B configs differ from ours</b> mainly in the prompt (checkpoints such as "edit by call 12", a fallback when an edit fails, targeted tests only) and <code>max_turns: 80</code>. Sampling is the same.</li>
+    <li><b>Our E7 (0.18) and E10 (0.17, 0.13) sit at the real population average.</b></li>
+  </ul>
+  <div class="us"><b class="tag">What this means for us</b>
+    <p>The 31B agent is as good as the public field once luck is removed, and there is no bigger Gemma to teach it. The remaining chance is the small-model prize, where the limit is fix quality. Prompts and extra agents did not change fix quality, for us or for other teams. That left training (S1v2) and the sampling tests (S4, S5, S6). All four failed by 21 Nov, so plain E4B stays. Because noise is as large as most real gains, every decision used means of repeated scores.</p>
+  </div>
+  <details class="check"><summary>Check yourself: a team shows a single 0.22. How likely is it that their setup beats our E10?</summary>
+    <div>Not very. The most-run public config averages 0.17, the same as E10, and identical files move by about 1.6 tasks. A 0.22 is 13 of 58, about 2–3 tasks above that average, which a lucky draw explains. Ask for the mean of several runs.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="why012"> I've got this</label>
+</section>
+
+<!-- ============ 19 MENU ============ -->
+<section id="menu" class="wide">
+  <p class="kicker">Chapter 19 · updated 21 November</p>
+  <h2>The options</h2>
+  <p class="oneline">What we tried and <mark>what each one showed</mark>. Every option is now closed.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Option</th><th>The one change</th><th>Status</th><th>Result and reason</th></tr></thead>
+    <tbody>
+      <tr><td>E7, E8, E10 (31B)</td><td>Budget 8 min / 28 calls / 240 s; drop graph tools; no placeholder adapters</td><td><span class="pill ok">adopted</span></td><td>16/30; LB 0.18, 0.17, 0.13. E10 is the final 31B agent.</td></tr>
+      <tr><td>E9, E9b, E11, L0 (31B)</td><td>Finish skill; check before submit; drop old thinking; 31B LoRA</td><td><span class="pill no">closed</span></td><td>Skill never opened; 13/30; 9/30; 36 h per training pass</td></tr>
+      <tr><td>E12 (31B)</td><td>Google's sampling on E10</td><td><span class="pill no">not run</span></td><td>Slots went to repeated E4B measurements instead</td></tr>
+      <tr><td>S0 (E4B)</td><td>E8 settings on E4B</td><td><span class="pill ok">final pick</span></td><td>5/30; LB 0.05, 0.03, 0.03 (mean 0.037). Fast and wrong, but nothing beat it.</td></tr>
+      <tr><td>S0b (E4B)</td><td>"Do not submit while your test fails"</td><td><span class="pill no">rejected</span></td><td>5/30. The rule was ignored entirely.</td></tr>
+      <tr><td>S2 (E4B)</td><td>Fixer, then a separate verify-and-fix agent</td><td><span class="pill no">rejected</span></td><td>3/30, net −2. Red submits 19 vs 11. It saw the failing test and could not repair it; the split cost two quick solves.</td></tr>
+      <tr><td>S1 (E4B)</td><td>LoRA from 103 solved 31B runs on 52 other projects</td><td><span class="pill no">rejected</span></td><td>6/30, net +1 (needed +3). Wrong-file failures 7 → 2, but never-edited 1 → 12, tool errors 55 → 1,125, 3× slower, looped after its budget.</td></tr>
+      <tr><td>L1 (CPU)</td><td>Can plain search find the file?</td><td><span class="pill ok">done</span></td><td>No better than E4B: its own first pick is right 19/30; plain methods at most 11/30 top-1. File finding is worth +2 to +4 at most.</td></tr>
+      <tr><td>S3 (E4B)</td><td>Ceiling test: give E4B the right file names</td><td><span class="pill no">dropped</span></td><td>Owner's call: L1 already showed file finding is worth +2 to +4 at most.</td></tr>
+      <tr><td>S4 (E4B)</td><td>Temperature 1.0, top_p 0.95, top_k 64 (model card)</td><td><span class="pill no">not adopted</span></td><td>3 leaderboard runs, mean 0.037, the same as S0's 0.037 (needed +0.03).</td></tr>
+      <tr><td>S5 (E4B)</td><td>Thinking budget 4,096 → 8,192</td><td><span class="pill no">rejected</span></td><td>4/30, net −1. E4B rarely used the extra room.</td></tr>
+      <tr><td>S6 (E4B)</td><td>Thinking off</td><td><span class="pill no">rejected</span></td><td>4/30, net −1, not faster. A forum gain did not reproduce.</td></tr>
+      <tr><td>S1v2 (E4B)</td><td>S1 done properly: our projects, exact format, Google's settings</td><td><span class="pill no">rejected</span></td><td>Trained for ₹217; loaded and changed outputs. Loop check failed for both strengths: 6 of 8 bugs out of time, about 370 s per bug vs a 119 s limit, 2.2× slower per step.</td></tr>
+      <tr><td>Dropped earlier</td><td>12B, call-plan prompt, more prompt wording, skills on the leaderboard</td><td><span class="pill no">dropped</span></td><td>12B writes ~3× the tokens; prompt rules don't change outcomes; skill-only bundles scored 0.00 for another team</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Why S1v2 was different from S1, and why it still failed</h3>
+  <p>The table below lists what S1v2 fixed. It fixed all of it, and the result was a new failure: the adapter learned to think at 31B's length (about 1.8× more output per step), and E4B ran out of its 8 minutes. Matching the format is necessary, not enough. An untested next step would mask the thinking text from the loss, so the student learns only the teacher's actions.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Problem in S1</th><th>Fix in S1v2</th></tr></thead>
+    <tbody>
+      <tr><td>Data from 52 other projects, none of them fastapi or rich</td><td>31B's passing runs on our own practice projects (at most 3 per bug, no repeat loops)</td></tr>
+      <tr><td>Another setup's prompt, 9 tools instead of 6, other temperature</td><td>Rebuilt in the exact competition format with the harness code; every turn's length matches the recorded length (gate D1)</td></tr>
+      <tr><td>Taught too gently: scale 0.5, one pass, learning rate 1e-4</td><td>Google's recipe: rank 16, 3 passes, learning rate 2e-4; two strengths (scale 2 and 1)</td></tr>
+      <tr><td>Long turns cut, which removed the edit and submit steps</td><td>Sequences up to 16,384 tokens, so the finishing turns stay</td></tr>
+      <tr><td>Loss on every turn</td><td>Loss only on good model turns: not on failed tool calls or anything after submit</td></tr>
+    </tbody>
+  </table></div>
+  <details class="check"><summary>Check yourself: why did S1 learn to search but stop fixing?</summary>
+    <div>In S1, distillation copied the teacher's habit of exploring. 31B explores at length because it can afford to and then fixes well. E4B copied the long exploration without the skill to finish, and S1's data had lost most finishing turns because long turns were cut. So it searched, ran out of budget, and looped.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="menu"> I've got this</label>
+</section>
+
+<!-- ============ 20 PLAN ============ -->
+<section id="plan" class="wide">
+  <p class="kicker">Chapter 20 · updated 21 November</p>
+  <h2>Plan to 2 December</h2>
+  <p class="oneline">The experiments are over. <mark>What is left is selecting the two finals by hand</mark>, then writing it all up.</p>
+  <div class="grid2">
+    <div class="card"><span class="when">15 Nov</span><h3>Train S1v2</h3><ul>
+      <li><span class="pill ok">done</span> Training data built; gate D1 passed (39 of 43 runs; 4 dropped with the reason recorded).</li>
+      <li><span class="pill ok">done</span> Two adapters (scale 2 and scale 1) trained on one rented Jarvislabs A100 for ₹217.</li>
+      <li><span class="pill ok">done</span> Competition data deleted, machine destroyed, nothing billing.</li>
+    </ul></div>
+    <div class="card"><span class="when">15–20 Nov</span><h3>Leaderboard days</h3><ul>
+      <li><span class="pill ok">done</span> S0: 0.05, 0.03, 0.03 (mean 0.037). S4: three runs, mean 0.037.</li>
+      <li>S4 needed S0's mean + 0.03, so it was not adopted.</li>
+    </ul></div>
+    <div class="card"><span class="when">21 Nov</span><h3>Last Kaggle tests</h3><ul>
+      <li><span class="pill no">failed</span> <b>Loop check:</b> both adapters ran out of time on 6 of 8 bugs (about 370 s vs a 119 s limit). S1v2 stops here, by the locked rule.</li>
+      <li><span class="pill no">failed</span> S5 (thinking 8,192) and S6 (thinking off): 4/30 each, against S0's 5.</li>
+      <li>The planned 58-bug test was skipped. Those bugs turned out to hold no fair task anyway.</li>
+    </ul></div>
+    <div class="card"><span class="when">22–25 Nov</span><h3>Wrap up</h3><ul>
+      <li>Plan document, guides and retrospective updated with the results.</li>
+      <li><b>25 Nov:</b> entry and team-merger deadline (no merger).</li>
+      <li>No submissions needed; the spare quota stays unused.</li>
+    </ul></div>
+    <div class="card"><span class="when">by 2 Dec</span><h3>Select finals by hand</h3><ul>
+      <li>Final pick 1: <b>E10</b> (31B).</li>
+      <li>Final pick 2: <b>S0</b> (plain E4B), the small-model entry.</li>
+    </ul></div>
+    <div class="card"><span class="when">after 2 Dec</span><h3>Write up and publish</h3><ul>
+      <li>Write-up, a fresh public repo (not this one: its history holds competition data), posts.</li>
+      <li>Plans in <code>docs/writeup-outline.md</code> and <code>docs/publishing-plan.md</code>.</li>
+    </ul></div>
+  </div>
+  <div class="callout stop"><b>The one step that cannot be skipped</b>Kaggle may auto-pick the two highest public scores, which would be two 31B entries. The small-model prize counts only if an E4B entry is one of the two final selections. Select E10 and the E4B entry by hand on the Submissions page before 2 Dec.</div>
+  <details class="check"><summary>Check yourself: we planned to test S1v2 on the 58 never-used bugs. Why was that set never going to work?</summary>
+    <div>Fresh bugs were the right idea, because S1v2 trained on the practice30 bugs. But those 58 were "never used" for a reason: our controls run had already marked 55 as broken in this environment and 3 as passing with no fix. All 71 fair bugs were in practice30 and heldout41. Looking the set up in the controls file first would have shown it in a minute.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="plan"> I've got this</label>
+</section>
+
+<!-- ============ 21 RULES ============ -->
+<section id="rules" class="wide">
+  <p class="kicker">Chapter 21 · updated 21 November</p>
+  <h2>Rules and risks we keep</h2>
+  <p class="oneline">A few rules protect the score, the data, and the honesty of the work. <mark>None of them is optional.</mark></p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Rule</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Claude never writes training trajectories for Gemma</td><td>Data comes from Gemma's own runs or public data; keeps the work clean and within terms</td></tr>
+      <tr><td>Never publish competition data, transcripts, or gold-derived files</td><td>Competition data rules; the public repo is a clean copy checked by <code>check_public.py</code></td></tr>
+      <tr><td>Public surfaces and submissions are run by you</td><td>Auto mode blocks them; you stay in control of what goes out</td></tr>
+      <tr><td>Kaggle GPUs for evaluation; rented GPUs allowed for training</td><td>The rules don't restrict training hardware, and you approved Jarvislabs on 15 Nov. A private machine used only by us is private use (rule 2.4.a). The data is deleted and the machine destroyed afterwards.</td></tr>
+      <tr><td>Decide on means, never one leaderboard run</td><td>Identical files move by about 1.6 tasks. At least 3 scores per set-up, submitted alternately with S0.</td></tr>
+      <tr><td>Leave margin inside 12 hours</td><td>An overrun scores nothing. S0 takes about 110 s per task; S1 took 281 s.</td></tr>
+      <tr><td>Predictions before runs; one change at a time</td><td>Otherwise we fool ourselves</td></tr>
+      <tr><td>Personal GitHub account only (kb2326)</td><td>Never the work account</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Risks to the final result</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Risk</th><th>What we do</th></tr></thead>
+    <tbody>
+      <tr><td><b>Final selection left to Kaggle</b></td><td>The two best public scores are 31B, so an automatic pick would drop the small-model entry and the $10K prize could not count. Select E10 and the best E4B entry by hand before 2 Dec.</td></tr>
+      <tr><td>A LoRA slows serving</td><td>Measured: 14% for us, about 29% for another team. No adapter ships in either final.</td></tr>
+      <tr><td>The adapter loops or stalls after its budget</td><td>The loop check caught it: both S1v2 adapters failed, so neither was submitted.</td></tr>
+      <tr><td>Tool parser freeze on array arguments</td><td>No graph tools and no skill scripts in any submission</td></tr>
+      <tr><td>A test set that cannot measure anything</td><td>Check every new task list against the controls run first (the 58 "unused" bugs held no fair task).</td></tr>
+    </tbody>
+  </table></div>
+  <label class="gotit"><input type="checkbox" data-done="rules"> I've got this</label>
+</section>
+
+<!-- ============ 22 SKILLS ============ -->
+<section id="skills" class="wide">
+  <p class="kicker">Chapter 22</p>
+  <h2>Skills and career</h2>
+  <p class="oneline">The score is a bonus. <mark>The method is the asset</mark>: measure, analyse failures, change one thing, prove it, and now, train.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Skill</th><th>Where in this project</th><th>Where you use it at work</th></tr></thead>
+    <tbody>
+      <tr><td>Fair evaluations</td><td>Controls run, practice30, heldout41</td><td>Test sets for any agent</td></tr>
+      <tr><td>Measuring noise</td><td>E0, paired tests</td><td>Knowing whether a prompt change really helped</td></tr>
+      <tr><td>Error analysis from traces</td><td>Failure groups, T2A 06c</td><td>Debugging production agents</td></tr>
+      <tr><td>Budget and context design</td><td>Budget fit, <code>include_thoughts</code>, compaction</td><td>Latency, cost and reliability of LLM features</td></tr>
+      <tr><td>Agent architecture (ADK)</td><td>E5, E5b</td><td>Multi-agent design; the Agentic Architect certification</td></tr>
+      <tr><td>Fine-tuning with LoRA</td><td>November</td><td>Adapting open models to your own domain</td></tr>
+      <tr><td>Research writing</td><td>The paper</td><td>Design docs, write-ups, interviews</td></tr>
+    </tbody>
+  </table></div>
+  <div class="table-wrap"><table class="matrix">
+    <thead><tr><th>Skill</th><th>Your e-commerce agents</th><th>This competition</th><th>Agentic Architect cert</th></tr></thead>
+    <tbody>
+      <tr><td>Tool / function design</td><td><span class="dot f" aria-label="strong"></span></td><td><span class="dot f" aria-label="strong"></span></td><td><span class="dot f" aria-label="strong"></span></td></tr>
+      <tr><td>Multi-agent orchestration with ADK</td><td><span class="dot h" aria-label="some"></span></td><td><span class="dot f" aria-label="strong"></span></td><td><span class="dot f" aria-label="strong"></span></td></tr>
+      <tr><td>Evaluation and failure analysis</td><td><span class="dot h" aria-label="some"></span></td><td><span class="dot f" aria-label="strong"></span></td><td><span class="dot f" aria-label="strong"></span></td></tr>
+      <tr><td>Context window management</td><td><span class="dot h" aria-label="some"></span></td><td><span class="dot f" aria-label="strong"></span></td><td><span class="dot h" aria-label="some"></span></td></tr>
+      <tr><td>Serving and fine-tuning open models</td><td><span class="dot" aria-label="little"></span></td><td><span class="dot f" aria-label="strong"></span></td><td><span class="dot" aria-label="little"></span></td></tr>
+      <tr><td>Cloud deployment (Cloud Run, Agent Runtime, MCP, A2A)</td><td><span class="dot h" aria-label="some"></span></td><td><span class="dot" aria-label="little"></span></td><td><span class="dot f" aria-label="strong"></span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Filled = strong overlap, half = some, empty = little.</p>
+  <ul>
+    <li><b>For the CV:</b> "Pre-registered study of a Gemma 4 coding agent, published with code and a reproducible notebook" is specific and checkable. A leaderboard rank and a measured LoRA result add to it.</li>
+    <li><b>After December:</b> the Google Cloud Professional Agentic Architect certification builds on the same ADK knowledge.</li>
+  </ul>
+  <label class="gotit"><input type="checkbox" data-done="skills"> I've got this</label>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section id="checklist" class="wide">
+  <p class="kicker">Chapter 23 · updated 21 November</p>
+  <h2>Final checklist</h2>
+  <p class="oneline">Every step left to 2 December, in order. <mark>The last one is done by hand on Kaggle</mark>, or the small-model prize cannot count.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>When</th><th>Step</th><th>Done when</th></tr></thead>
+    <tbody>
+      <tr><td>15 Nov</td><td><span class="pill ok">done</span> Train S1v2-a (scale 2) and S1v2-b (scale 1) on Jarvislabs</td><td>₹217; data deleted; instance destroyed; nothing billing</td></tr>
+      <tr><td>15–20 Nov</td><td><span class="pill ok">done</span> Daily submissions, alternating S0 and S4</td><td>3 scores each; both means 0.037; S4 not adopted</td></tr>
+      <tr><td>21 Nov</td><td><span class="pill ok">done</span> Loop check: both adapters on 8 practice bugs</td><td>Both failed; the experiment stopped by the locked rule</td></tr>
+      <tr><td>21 Nov</td><td><span class="pill ok">done</span> S5 and S6 on practice30</td><td>4/30 each vs 5; neither adopted. Small-model track closed</td></tr>
+      <tr><td>25 Nov</td><td>Entry and team-merger deadline</td><td>No merger needed</td></tr>
+      <tr><td>By 2 Dec</td><td><b>Select finals by hand on the Kaggle Submissions page:</b> E10 and S0 (the E4B entry)</td><td>Both ticked as final; a screenshot kept</td></tr>
+      <tr><td>After 2 Dec</td><td>Write-up, public repo, guides finished</td><td><code>check_public.py</code> passes before any push</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout stop"><b>Do not leave the pick to Kaggle</b>The two best public scores are 31B entries. If no finals are chosen, Kaggle picks by public score and the E4B entry is left out.</div>
+  <label class="gotit"><input type="checkbox" data-done="checklist"> I've got this</label>
+</section>
+
+<!-- ============ GLOSSARY ============ -->
+<section id="glossary">
+  <p class="kicker">Reference</p>
+  <h2>Glossary</h2>
+  <p class="note">Project terms. Model and training terms (tokens, attention, LoRA rank, KV cache…) are in the T2A glossary.</p>
+  <dl class="gloss">
+    <dt>Harness</dt><dd>The program around the model that runs tools, budgets and grading. Here, <code>swegemma</code> on ADK.</dd>
+    <dt>Gold patch</dt><dd>The real developer's fix; a reference answer never shown to the agent.</dd>
+    <dt>Test patch</dt><dd>The tests added with the real fix; the hidden grader.</dd>
+    <dt>FAIL_TO_PASS</dt><dd>Hidden tests that fail on the old code and must pass after the fix.</dd>
+    <dt>PASS_TO_PASS</dt><dd>Tests that already passed and must keep passing.</dd>
+    <dt>Resolution rate</dt><dd>Solved ÷ all tasks. The leaderboard score.</dd>
+    <dt>practice30</dt><dd>Our 30-task development set.</dd>
+    <dt>heldout41</dt><dd>Our 41-task held-out set, run once per milestone.</dd>
+    <dt>Fair task</dt><dd>A practice task where the gold patch passes and no patch fails, in Kaggle notebooks.</dd>
+    <dt>Arm</dt><dd>One version being compared (E2, E5b, ORACLE…).</dd>
+    <dt>Pooled reference</dt><dd>Several near-identical runs of the kept version, counted together.</dd>
+    <dt>Flaky task</dt><dd>One the same agent solves in some runs and not others.</dd>
+    <dt>Keep rule</dt><dd>Our pre-set rule for adopting a change (gains − losses ≥ 3, or a clear targeted fix without losses).</dd>
+    <dt>McNemar test</dt><dd>Paired test on pass/fail results, based on tasks that flipped.</dd>
+    <dt>Exploratory / confirmatory</dt><dd>Found by looking vs predicted in writing first, then tested.</dd>
+    <dt>Fixed-sequence test</dt><dd>Testing claims in a set order and stopping at the first failure.</dd>
+    <dt>Source-first</dt><dd>The agent's first file write is to real package source, not a scratch script.</dd>
+    <dt>Finder / fixer</dt><dd>The two stages of E5: locate without edit tools, then fix.</dd>
+    <dt>ORACLE run</dt><dd>A practice-only arm told the correct files.</dd>
+    <dt>Budget fit</dt><dd>Choosing time, call and command limits so tasks get enough time and the total fits in 12 hours.</dd>
+    <dt>Call plan</dt><dd>A prompt that assigns phases to call numbers (read by 8, edit by 12…).</dd>
+    <dt>Compaction</dt><dd>ADK summarising old turns at 14,336 tokens; can drop tool results.</dd>
+    <dt>Nudge</dt><dd>The harness's "please continue" when a turn ends without a tool call.</dd>
+    <dt>Rejection sampling fine-tuning</dt><dd>Train only on runs that passed the tests.</dd>
+    <dt>Final submissions</dt><dd>The two entries you pick for private scoring. Pick them by hand: the small-model prize counts only if an E4B entry is one of them.</dd>
+    <dt>E4B</dt><dd>The small Gemma 4 model (about 4.5B effective parameters) that qualifies for the small-model prize.</dd>
+    <dt>Distillation</dt><dd>Training a small model (student) on a big model's (teacher's) successful runs. S1 and S1v2 distil 31B into E4B.</dd>
+    <dt>Gate D1</dt><dd>S1v2's data check: every rebuilt training turn must match the length the model really saw, within 1%.</dd>
+    <dt>Loop check</dt><dd>A short Kaggle run of each adapter on 8 bugs that counts only bad endings and speed, used to choose the adapter strength.</dd>
+    <dt>Leaderboard days</dt><dd>Using daily submissions as repeated measurements; set-ups are compared on means of at least 3 scores.</dd>
+    <dt>unused58</dt><dd>The 58 practice bugs no experiment had touched, planned as S1v2's test set. On 21 Nov they turned out to hold no fair task (55 broken, 3 pass without a fix), which is why they were unused.</dd>
+  </dl>
+</section>
+
+<!-- ============ CHANGE LOG ============ -->
+<section id="changes">
+  <p class="kicker">Reference</p>
+  <h2>Change log</h2>
+  <div class="log"><div class="d">21 Nov 2026</div><p>Small-model track closed. S1v2 failed its loop check (both strengths ran out of time on 6 of 8 bugs, 2.2× slower per step: the adapter copied 31B's long thinking). S5 and S6 (thinking 8,192 / off) each 4/30 vs 5. S4 not adopted (mean 0.037 = S0). The 58 "unused" bugs found to hold no fair task. Finals: E10 and S0. Hero timeline, chapters 05, 09, 17–21, 23 and the glossary updated.</p></div>
+  <div class="log"><div class="d">15 Nov 2026</div><p>Part 4 rewritten. Chapter 17: two tracks (E10 final 31B; S0 the E4B pick at 0.05), quota 0 until 21 Nov, CPU packaging. Chapter 18 now explains why E4B is stuck (right file, wrong fix) and what the 0.22 tie is (mostly noise; the real average is about 0.17). Chapter 19 marks S0b, S2 (3/30) and S1 (6/30) rejected, L1 done, S4 pending, S1v2 in progress, with an S1 vs S1v2 table. Chapter 20 is the closing plan with dates. Chapter 09 adds other teams' E4B evidence, the noise analysis and the 15 Nov research sweep. Chapter 21 adds rented training GPUs (approved) and a risks table. New chapter 23: final checklist. Chapter 05 lever table, hero timeline and glossary refreshed.</p></div>
+  <div class="log"><div class="d">14 Nov 2026</div><p>Chapters 19–20 updated: E8 and E10 adopted (E10 16/30 is the final 31B agent; removing empty placeholder adapters recovered ~14% decode speed), E9b and E11 rejected, 31B LoRA closed. Focus moved to the small-model prize: S0 baseline, S0b rejected, S1 (E4B LoRA from 31B) training, S2 (verify-and-fix) queued. Publishing plan added.</p></div>
+  <div class="log"><div class="d">8 Nov 2026</div><p>E7 result: 15/30, P1 held, P2 failed, adopted by the locked rule; leaderboard 0.18; time risk (10.9 h projected) and "edited but no patch" failures found. Shipped adapters confirmed to be empty placeholders. Chapters 17–20 rewritten around L0 (LoRA feasibility, five pass/fail gates) and L1 (pilot).</p></div>
+  <div class="log"><div class="d">4 Nov 2026</div><p>Research sweep (papers and competitors) added to Chapter 09. Chapter 10 corrected: the 28-call cap also switches on the harness's budget warning (last 10 calls only). E7 (budget block only) approved, built, submitted and half A launched; Chapters 17–20 updated (E8 graph tools added, LoRA uses public data, 12B deprioritised).</p></div>
+  <div class="log"><div class="d">2 Nov 2026</div><p><b>Second edition.</b> Rewritten as the project guide alongside From Tokens to Agents. Added: held-out results and the paper; competitor findings and leaderboard as of 2 Nov; the 0.24 recipe; diagnosis of our 0.12; the option menu; the plan to 2 Dec; the 12-hour calculator. Basics moved to T2A.</p></div>
+  <div class="log"><div class="d">31 Oct 2026</div><p>Held-out results added (C1 pass, C2 not replicated, C3 not tested).</p></div>
+  <div class="log"><div class="d">24 Oct 2026</div><p>Runs 1–6 (E5, E5b, ORACLE, E3.1 repeat); code-review correction.</p></div>
+  <div class="log"><div class="d">17–19 Oct 2026</div><p>First edition: basics, competition, baseline, E0–E3.1, methodology audit.</p></div>
+</section>
+
+</main>
+<footer>Built from the competition's official pages and HARNESS_README.md (read via Kaggle's MCP server), the Gemma 4 model card, sample_submission/, tasks.jsonl, the leaderboard and forum (2–15 Nov 2026), public notebooks and datasets, published papers (4 and 15 Nov sweeps), Google's Gemma fine-tuning guidance, and our own runs, analysis and paper (17 Oct – 21 Nov 2026). Also the public LoRA verification kit (dmitriigluzdov, CC BY 4.0). Community findings are unofficial. Certification details from <a href="https://support.google.com/cloud-certification/answer/18080541?hl=en">Google Cloud's certification FAQ</a>.</footer>
+</div>
+
+<script>
+(function(){
+  var KEY='swe-guide-done';
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+  function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+  var state=load();
+  function paint(){document.querySelectorAll('.rail a[data-ch]').forEach(function(a){a.classList.toggle('done',!!state[a.dataset.ch])});}
+  document.querySelectorAll('input[data-done]').forEach(function(cb){
+    cb.checked=!!state[cb.dataset.done];
+    cb.addEventListener('change',function(){state[cb.dataset.done]=cb.checked;save(state);paint();});
+  });
+  paint();
+
+  var ids=['cTasks','cAvg','cSetup','cLoad'],els={};
+  ids.forEach(function(i){els[i]=document.getElementById(i);els[i].addEventListener('input',calc);});
+  var fill=document.getElementById('cFill'),lim=document.getElementById('cLimit'),out=document.getElementById('cOut');
+  function num(i,d){var v=parseFloat(els[i].value);return isFinite(v)&&v>=0?v:d;}
+  function calc(){
+    var n=num('cTasks',120),a=num('cAvg',5),s=num('cSetup',0.5),l=num('cLoad',7);
+    var h=(n*(a+s)+l)/60, scale=Math.max(16,h*1.1);
+    fill.style.width=Math.min(100,h/scale*100)+'%';
+    fill.classList.toggle('over',h>12);
+    lim.style.left=(12/scale*100)+'%';
+    var margin=12-h;
+    out.innerHTML='Total ≈ <b>'+h.toFixed(1)+' h</b> of 12 h · '+(margin>=0?'margin <b>'+margin.toFixed(1)+' h</b>':'<b>over by '+(-margin).toFixed(1)+' h: the submission would fail</b>')+' · max average that fits: <b>'+Math.max(0,(12*60-l)/n-s).toFixed(1)+' min/task</b>';
+  }
+  calc();
+})();
+</script>

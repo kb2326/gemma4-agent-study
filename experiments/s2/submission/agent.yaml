@@ -1,0 +1,6 @@
+name: s2_fix_then_verify
+agent_class: SequentialAgent
+description: Make the fix, then test it, repair it if the test fails, and submit.
+sub_agents:
+  - config_path: sub_agents/fixer.yaml
+  - config_path: sub_agents/verifier.yaml

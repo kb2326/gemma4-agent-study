@@ -1,0 +1,8 @@
+# E7 budget block (plan entry approved 2026-11-04): only these three numbers differ from submission/.
+# The harness shows the "calls remaining" warning only in the last 10 calls (never below 20), so with
+# 28 calls the agent sees it from call 19; at 100 calls it effectively never did.
+# 12 h check: ~129 hidden tasks at the community-measured 144 s mean + 35 s setup is about 6.4 h.
+evaluation:
+  timeout_seconds: 240     # one shell command may run at most 4 minutes (was 120)
+  max_tool_calls: 28       # was 100
+  max_time_minutes: 8      # was 4.5

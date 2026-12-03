@@ -1,0 +1,1573 @@
+<title>From Tokens to Agents</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a lab notebook. Sticky chapter rail on the left (desktop), one reading column, margin "In our project" boxes as the recurring device. */
+:root{
+  --bg:#f3f5f4; --paper:#fbfcfb; --ink:#18211e; --muted:#5b6762; --rule:#d5ddd9;
+  --accent:#1d5a86; --accent-soft:#e1ecf4; --mark:#f3dc72; --mark-ink:#3d3304;
+  --good:#2f7a4f; --warn:#a4621a;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111614; --paper:#171d1b; --ink:#e3e9e6; --muted:#9aa7a1; --rule:#2c3633;
+  --accent:#86b9df; --accent-soft:#1c2b36; --mark:#5c4f12; --mark-ink:#f6e7a6;
+  --good:#7cc79a; --warn:#e0a35c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111614; --paper:#171d1b; --ink:#e3e9e6; --muted:#9aa7a1; --rule:#2c3633;
+  --accent:#86b9df; --accent-soft:#1c2b36; --mark:#5c4f12; --mark-ink:#f6e7a6;
+  --good:#7cc79a; --warn:#e0a35c; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;padding-block:40px 80px}
+nav.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;font-family:var(--display);font-size:14px;max-height:calc(100vh - 48px);overflow:auto}
+nav.rail .part{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:11px;margin:18px 0 6px}
+nav.rail a{display:flex;gap:8px;align-items:baseline;color:var(--ink);text-decoration:none;padding:3px 0}
+nav.rail a:hover{color:var(--accent)}
+nav.rail a .n{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:18px}
+nav.rail a.done::after{content:"✓";color:var(--good);margin-left:auto;font-size:12px}
+main{min-width:0;max-width:720px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15}
+h1{font-size:clamp(34px,6vw,54px);margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:30px;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:19px;margin:28px 0 6px}
+.lede{font-size:20px;color:var(--muted);margin:0 0 20px}
+.meta{font-family:var(--mono);font-size:12px;color:var(--muted)}
+section.ch{border-top:1px solid var(--rule);padding-top:44px;margin-top:56px}
+.eyebrow{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+.oneline{font-family:var(--display);font-size:20px;line-height:1.35;margin:10px 0 18px}
+.oneline mark{background:var(--mark);color:var(--mark-ink);padding:0 4px;border-radius:2px}
+p{margin:0 0 14px}
+code,kbd{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);padding:1px 5px;border-radius:3px}
+pre{font-family:var(--mono);font-size:13px;line-height:1.5;background:var(--paper);border:1px solid var(--rule);padding:14px 16px;overflow-x:auto;border-radius:4px;margin:0 0 16px}
+ul,ol{padding-left:22px;margin:0 0 14px}
+li{margin:4px 0}
+a{color:var(--accent)}
+.project{background:var(--accent-soft);border-left:3px solid var(--accent);padding:14px 18px;margin:22px 0;border-radius:0 4px 4px 0}
+.project b.tag{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:4px}
+.project p:last-child,.project ul:last-child{margin-bottom:0}
+details.check{border:1px dashed var(--rule);padding:12px 16px;border-radius:4px;margin:22px 0 10px;background:var(--paper)}
+details.check summary{cursor:pointer;font-family:var(--display);font-weight:500}
+details.check summary::marker{color:var(--accent)}
+details.check div{margin-top:10px}
+.gotit{display:inline-flex;gap:8px;align-items:center;font-family:var(--display);font-size:14px;color:var(--muted);cursor:pointer;margin-top:6px}
+.gotit input{accent-color:var(--good);width:16px;height:16px}
+.tablewrap{overflow-x:auto;margin:0 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--display);font-weight:500;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* diagrams */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 20px;font-family:var(--display);font-size:14px}
+.flow .box{border:1px solid var(--ink);background:var(--paper);padding:8px 12px;border-radius:4px;text-align:center}
+.flow .box small{display:block;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.flow .box.hl{background:var(--mark);color:var(--mark-ink);border-color:var(--mark-ink)}
+.flow .arr{color:var(--muted);font-family:var(--mono)}
+.tokens{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 18px;font-family:var(--mono);font-size:14px}
+.tokens span{border:1px solid var(--rule);background:var(--paper);padding:3px 6px;border-radius:3px;white-space:pre}
+.tokens span:nth-child(3n+1){background:var(--accent-soft)}
+.tokens span:nth-child(3n+2){background:var(--paper)}
+.tokens span:nth-child(3n){background:color-mix(in srgb,var(--mark) 45%,var(--paper))}
+.ctxbar{display:flex;height:34px;border:1px solid var(--ink);border-radius:3px;overflow:hidden;margin:10px 0 6px;font-family:var(--mono);font-size:11px}
+.ctxbar div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;border-right:1px solid var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:18px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+
+/* widgets */
+.widget{border:1px solid var(--ink);background:var(--paper);padding:16px 18px;border-radius:4px;margin:18px 0 22px}
+.widget h4{font-family:var(--display);margin:0 0 10px;font-size:15px;letter-spacing:.02em}
+.widget label{font-family:var(--display);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.widget input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.widget select,.widget input[type=number]{font-family:var(--mono);font-size:14px;padding:4px 6px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:3px}
+.widget button{font-family:var(--display);font-size:14px;background:var(--ink);color:var(--bg);border:0;padding:7px 14px;border-radius:3px;cursor:pointer}
+.widget button:focus-visible,.widget input:focus-visible,.widget select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bars{display:grid;gap:6px;margin:12px 0}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;font-family:var(--mono);font-size:13px}
+.bar .track{height:14px;background:var(--bg);border:1px solid var(--rule);border-radius:2px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);transition:width .25s}
+.bar.pick .fill{background:var(--good)}
+.out{font-family:var(--mono);font-size:14px;background:var(--bg);border:1px solid var(--rule);padding:8px 10px;border-radius:3px;min-height:38px;overflow-x:auto}
+.result{font-family:var(--mono);font-size:14px;margin-top:8px}
+.result b{color:var(--accent)}
+
+.road{display:grid;gap:10px;margin:14px 0 20px}
+.step{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.pill{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid currentColor;align-self:start;justify-self:start;white-space:nowrap}
+.pill.now{color:var(--accent)} .pill.next{color:var(--warn)} .pill.done{color:var(--good)} .pill.later{color:var(--muted)}
+.step b{font-family:var(--display)}
+.log{border-left:2px solid var(--rule);padding-left:16px;margin:12px 0}
+.log .d{font-family:var(--mono);font-size:12px;color:var(--muted)}
+dl.gloss{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:8px 18px;font-size:15px}
+dl.gloss dt{font-family:var(--display);font-weight:500}
+dl.gloss dd{margin:0;color:var(--ink)}
+
+table.trace td,table.trace th{font-family:var(--mono);font-size:12.5px;padding:5px 8px;white-space:nowrap}
+table.trace td.what{white-space:normal;font-family:var(--body);font-size:14px;min-width:220px}
+table.trace tr.slow td{background:color-mix(in srgb,var(--mark) 35%,transparent)}
+table.trace tr.cmp td{background:color-mix(in srgb,var(--warn) 22%,transparent)}
+table.trace tr.edit td{background:color-mix(in srgb,var(--good) 18%,transparent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 20px}
+.stat{border-top:2px solid var(--ink);padding-top:8px}
+.stat b{display:block;font-family:var(--display);font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--muted)}
+.src{font-family:var(--mono);font-size:12px;color:var(--muted)}
+@media (max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:24px 60px}
+  nav.rail{position:static;max-height:none;border:1px solid var(--rule);padding:8px 14px;background:var(--paper);border-radius:4px}
+  nav.rail .links{columns:2;column-gap:20px}
+  .bar{grid-template-columns:80px minmax(0,1fr) 48px}
+  .step{grid-template-columns:minmax(0,1fr);gap:6px}
+  dl.gloss{grid-template-columns:minmax(0,1fr)}
+  dl.gloss dd{margin-bottom:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<nav class="rail" aria-label="Chapters">
+  <div class="part">Start</div>
+  <div class="links">
+  <a href="#why"><span class="n">00</span>How to use this</a>
+  <a href="#game" data-ch="game"><span class="n">00b</span>The competition</a>
+  </div>
+  <div class="part">Part 1 · The model</div>
+  <div class="links">
+  <a href="#tokens" data-ch="tokens"><span class="n">01</span>Tokens</a>
+  <a href="#model" data-ch="model"><span class="n">02</span>Next-token machine</a>
+  <a href="#gemma4" data-ch="gemma4"><span class="n">02b</span>Gemma 4 up close</a>
+  <a href="#training" data-ch="training"><span class="n">03</span>How training works</a>
+  <a href="#inference" data-ch="inference"><span class="n">04</span>Running it on GPUs</a>
+  </div>
+  <div class="part">Part 2 · The agent</div>
+  <div class="links">
+  <a href="#tools" data-ch="tools"><span class="n">05</span>Chat format &amp; tool calls</a>
+  <a href="#harness" data-ch="harness"><span class="n">06</span>The harness</a>
+  <a href="#harness-deep" data-ch="harness-deep"><span class="n">06b</span>The harness, exactly</a>
+  <a href="#anatomy" data-ch="anatomy"><span class="n">06c</span>Anatomy of a real run</a>
+  <a href="#context" data-ch="context"><span class="n">07</span>Context engineering</a>
+  <a href="#playbook" data-ch="playbook"><span class="n">07b</span>The standard playbook</a>
+  </div>
+  <div class="part">Part 3 · Changing the model</div>
+  <div class="links">
+  <a href="#lora" data-ch="lora"><span class="n">08</span>Fine-tuning &amp; LoRA</a>
+  <a href="#l0" data-ch="l0"><span class="n">08b</span>L0: LoRA on Kaggle</a>
+  <a href="#small" data-ch="small"><span class="n">08c</span>Harness wins &amp; the small model</a>
+  <a href="#s2s1" data-ch="s2s1"><span class="n">08d</span>What S2 and S1 taught us</a>
+  <a href="#s1v2" data-ch="s1v2"><span class="n">08e</span>Fine-tuning done properly</a>
+  <a href="#measure" data-ch="measure"><span class="n">09</span>Measuring honestly</a>
+  <a href="#lessons" data-ch="lessons"><span class="n">09b</span>What we learnt</a>
+  </div>
+  <div class="part">Part 4 · Our project</div>
+  <div class="links">
+  <a href="#map"><span class="n">10</span>The project map</a>
+  <a href="#road"><span class="n">11</span>Roadmap</a>
+  <a href="#log"><span class="n">12</span>Learning log</a>
+  <a href="#glossary"><span class="n">13</span>Glossary</a>
+  </div>
+</nav>
+
+<main>
+<header id="why">
+  <div class="meta">A living guide · started 2 Nov 2026 · last updated 21 Nov 2026 · grows with every milestone</div>
+  <h1>From Tokens to Agents</h1>
+  <p class="lede">How a language model works, how an agent is built around it, and how training changes it. Each idea is explained from first principles, then tied to our Gemma 4 coding-agent project.</p>
+  <p>Each chapter has the same shape:</p>
+  <ul>
+    <li><b>One line</b> — the whole idea in a sentence. If you only remember that, you have the core.</li>
+    <li><b>The explanation</b> — plain words, small diagrams, sometimes a widget you can play with.</li>
+    <li><b>In our project</b> — where this idea shows up in our files, runs, and results.</li>
+    <li><b>Check yourself</b> — one question. Answer it in your head, then open the answer.</li>
+  </ul>
+  <p>Tick "I've got this" at the end of a chapter and the sidebar marks it done (saved in your browser only).</p>
+  <p>Read it in order the first time. Part 1 explains the model, Part 2 the agent around it, Part 3 how we change the model, and Part 4 how this turns into the work we will do and publish.</p>
+  <p>This guide explains the <b>concepts</b>. Its companion, the <a href="https://claude.ai/artifact/JeaZ6iNi6LdHp2f36njJuK">Gemma Coding Agent Field Guide</a>, covers the <b>project</b>: every experiment and result, where we stand, the options and the plan. Its chapter 00 gives a reading order across both.</p>
+</header>
+
+<!-- ============ 00b COMPETITION ============ -->
+<section class="ch" id="game">
+  <div class="eyebrow">Chapter 00b · Start</div>
+  <h2>The competition in plain words</h2>
+  <p class="oneline">Give a small Gemma model <mark>a real Python repo and a bug report, and get back a patch that makes hidden tests pass</mark>, with no human help and no internet.</p>
+  <div class="flow">
+    <div class="box">Repo + issue<small>hidden repos</small></div><span class="arr">→</span>
+    <div class="box hl">Your agent config<small>Gemma 4 + tools</small></div><span class="arr">→</span>
+    <div class="box">Patch<small>git diff</small></div><span class="arr">→</span>
+    <div class="box">Hidden tests<small>all pass = 1, else 0</small></div>
+  </div>
+  <h3>What you submit</h3>
+  <p>A zip of <b>configuration</b>, not a program: <code>agent.yaml</code> (required), plus optional <code>prompts/</code>, <code>sub_agents/</code>, <code>skills/</code>, <code>adapters/</code> (LoRA), and <code>eval_config.yaml</code> (your time and step limits). Kaggle compiles it into a Google ADK agent.</p>
+  <p>The agent can only use 9 built-in tools: <code>run_command</code>, <code>read_file</code>, <code>edit_file</code>, <code>write_file</code>, <code>submit_patch</code>, <code>get_status</code>, and three code-graph tools (<code>get_code_neighbors</code>, <code>search_similar_code</code>, <code>get_code_subgraph</code>). No custom Python tools.</p>
+  <h3>The rules that shape everything</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Rule</th><th>Value</th></tr>
+    <tr><td>Model</td><td>Gemma 4 31B, 12B, E4B or E2B (4-bit). One model for every agent in a submission; each agent may have its own LoRA adapter.</td></tr>
+    <tr><td>Time</td><td>12 hours total for all hidden tasks, including setup. You split it per task.</td></tr>
+    <tr><td>Hardware</td><td>4 × L4 GPUs (96 GB), internet off.</td></tr>
+    <tr><td>Submissions</td><td>1 per day; pick 2 finals.</td></tr>
+    <tr><td>Team</td><td>Up to 5; merge deadline 25 Nov.</td></tr>
+    <tr><td>Deadline</td><td>2 Dec 2026, 23:59 UTC.</td></tr>
+    <tr><td>External data</td><td>Allowed if public and free for everyone.</td></tr>
+    <tr><td>Winners</td><td>Open-source the solution (Apache 2.0) with a reproducible write-up and code.</td></tr>
+  </table></div>
+  <h3>How ranking works</h3>
+  <ul>
+    <li>The hidden test set uses <b>different repositories</b> from the four practice repos (fastapi, rich, requests, httpx), and every hidden task is solvable. Tuning to the practice repos does not help.</li>
+    <li>The public leaderboard is about 58 hidden tasks scored once, so it is noisy. Final ranking uses the private set with your 2 chosen submissions.</li>
+    <li>Prizes: $37K / $18K / $10K for the top three; <b>$10K bonus</b> for the best E2B/E4B final submission; $35K Paper Track (we entered on 31 Oct).</li>
+  </ul>
+  <div class="project"><b class="tag">In our project</b>
+    <p>The official description says to <b>post-train</b> Gemma 4: fine-tuning and reinforcement learning are what the hosts hope to see. We have done the agent design and the honest measurement; fine-tuning is the missing piece, and the small-model bonus is a natural target for it.</p>
+  </div>
+  <details class="check"><summary>Check yourself: why can't we just tune our prompts until the practice repos all pass?</summary>
+    <div>The hidden tasks come from other repositories. Anything specific to fastapi or rich won't transfer. Only general skills (finding the right code, editing quickly, checking the fix) carry over.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="game"> I've got this</label>
+</section>
+
+<!-- ============ 01 TOKENS ============ -->
+<section class="ch" id="tokens">
+  <div class="eyebrow">Chapter 01 · The model</div>
+  <h2>Tokens: what the model actually reads</h2>
+  <p class="oneline">A model never sees letters or words. It sees <mark>a list of numbers</mark>, one per small piece of text called a token.</p>
+
+  <p>Before any text reaches the model, a program called the <b>tokenizer</b> cuts it into pieces from a fixed vocabulary. Common words are one piece. Rare words, names, and code get split into several. Each piece has an ID number. The model only ever handles those IDs.</p>
+  <p>Roughly how a line of Python might be cut (illustrative, the exact split depends on the tokenizer):</p>
+  <div class="tokens" aria-label="Example token split"><span>def</span><span> parse</span><span>_</span><span>header</span><span>(</span><span>self</span><span>,</span><span> raw</span><span>):</span><span>\n</span><span>    </span><span>return</span><span> raw</span><span>.</span><span>strip</span><span>()</span></div>
+  <p>Why this matters:</p>
+  <ul>
+    <li><b>Everything is measured in tokens.</b> The model's memory limit, its speed, and its cost are all counted in tokens, never in words or files.</li>
+    <li><b>Rule of thumb:</b> one token is about 4 characters of English. Code, file paths, and stack traces use more tokens per character because they are full of symbols and odd names.</li>
+    <li><b>The vocabulary is fixed at training time.</b> Gemma's tokenizer has a vocabulary of a few hundred thousand pieces. You cannot add new ones without retraining.</li>
+  </ul>
+
+  <div class="project"><b class="tag">In our project</b>
+    <p>The scorer runs Gemma with a maximum of <code>32,768</code> tokens per request. That limit covers everything at once: the instructions, the bug report, every command and every file the agent has read so far, and the answer it writes. A single <code>cat</code> of a 600-line Python file can use 6,000–8,000 tokens, which is a fifth of the total. This is the root of Chapter 07.</p>
+  </div>
+
+  <details class="check"><summary>Check yourself: why does a stack trace "cost" more than a paragraph of the same length?</summary>
+    <div>Because the tokenizer's vocabulary was learned mostly from ordinary text. File paths, hex addresses, and underscores are rare, so they get chopped into many small pieces. More pieces means more of the 32K budget and more time to read.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="tokens"> I've got this</label>
+</section>
+
+<!-- ============ 02 MODEL ============ -->
+<section class="ch" id="model">
+  <div class="eyebrow">Chapter 02 · The model</div>
+  <h2>A next-token machine</h2>
+  <p class="oneline">An LLM is one giant function: <mark>tokens so far in, a probability for every possible next token out</mark>. Generation is calling it again and again.</p>
+
+  <h3>What happens inside one call</h3>
+  <div class="flow">
+    <div class="box">Token IDs<small>[1042, 88, 5170 …]</small></div><span class="arr">→</span>
+    <div class="box">Embeddings<small>each ID → a list of numbers</small></div><span class="arr">→</span>
+    <div class="box hl">Transformer layers ×N<small>attention + MLP</small></div><span class="arr">→</span>
+    <div class="box">Scores<small>one per vocab token</small></div><span class="arr">→</span>
+    <div class="box">Probabilities<small>sum to 100%</small></div>
+  </div>
+  <ol>
+    <li><b>Embedding.</b> Each token ID is swapped for a long list of numbers (a <i>vector</i>). Think of it as the token's coordinates in a "meaning space": similar tokens get similar coordinates.</li>
+    <li><b>Transformer layers.</b> The vectors pass through dozens of identical layers. Each layer has two parts:
+      <ul>
+        <li><b>Attention</b>: every token looks back at all earlier tokens and pulls in information from the relevant ones. This is how <code>raw</code> on line 40 "knows" it was defined as a <code>bytes</code> argument on line 12.</li>
+        <li><b>MLP</b> (a feed-forward block): each token's vector is transformed on its own. Much of the model's stored knowledge lives here.</li>
+      </ul></li>
+    <li><b>Scores.</b> The last token's final vector is turned into one score per vocabulary entry (these raw scores are called <i>logits</i>).</li>
+    <li><b>Softmax.</b> The scores become probabilities that add up to 100%.</li>
+  </ol>
+  <p>The <b>weights</b> (or <b>parameters</b>) are all the numbers inside the embedding table and the layers. "31B" means 31 billion of them. They are fixed after training; running the model only reads them.</p>
+
+  <h3>Generation is a loop</h3>
+  <p>To write a whole answer, the system picks one token from the probabilities, appends it to the input, and calls the model again. A 500-token answer is 500 calls. The model only ever looks <i>backward</i>; it has no plan for the end of the sentence other than what its probabilities encode.</p>
+
+  <h3>Picking the token: temperature</h3>
+  <p>How the next token is picked from the probabilities is called <b>sampling</b>. <b>Temperature</b> controls how adventurous it is: low temperature sharpens the distribution toward the top choice, high temperature flattens it. Try it: the model has read <code>…the bug is in the file</code> and these are its (made-up) scores for the next token.</p>
+
+  <div class="widget" id="tempw">
+    <h4>Sampling playground</h4>
+    <label for="temp">Temperature <input type="range" id="temp" min="0.05" max="2" step="0.05" value="1"> <span id="tempv" class="result">1.00</span></label>
+    <div class="bars" id="tbars"></div>
+    <button type="button" id="sampleBtn">Sample 20 tokens</button>
+    <div class="out" id="sampleOut" aria-live="polite">Press the button to draw 20 samples at this temperature.</div>
+  </div>
+
+  <div class="project"><b class="tag">In our project</b>
+    <p><code>submission/sampling.yaml</code> sets the temperature and the "thinking" budget for Gemma. The forum reports that very low temperature (0.2) makes Gemma repeat itself in loops. Because sampling is random, <b>the same agent gets different results on different runs</b>. Our controls showed this: identical configs solved different task sets. Chapter 09 is about living with that.</p>
+  </div>
+
+  <details class="check"><summary>Check yourself: the agent wrote a wrong file path. Did the model "decide" to be wrong?</summary>
+    <div>No. At each step it produced probabilities, and a plausible-looking token sequence was sampled. Nothing checks the path against the disk. That is why agents need tools (to check) and why the harness's feedback on each turn matters so much.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="model"> I've got this</label>
+</section>
+
+<!-- ============ 02b GEMMA 4 ============ -->
+<section class="ch" id="gemma4">
+  <div class="eyebrow">Chapter 02b · The model</div>
+  <h2>Gemma 4 up close</h2>
+  <p class="oneline">Gemma 4 is Google DeepMind's open model family. The four sizes allowed here share one design and differ mainly in <mark>how many layers and weights they have</mark>.</p>
+  <p class="src">Source: the official Gemma 4 model card on Kaggle (google/gemma-4), read 2 Nov 2026.</p>
+
+  <h3>The family</h3>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>E2B</th><th>E4B</th><th>12B</th><th>31B</th></tr>
+    <tr><td>Parameters</td><td class="num">2.3B effective<br>(5.1B with embeddings)</td><td class="num">4.5B effective<br>(8B with embeddings)</td><td class="num">11.95B</td><td class="num">30.7B</td></tr>
+    <tr><td>Layers</td><td class="num">35</td><td class="num">42</td><td class="num">48</td><td class="num">60</td></tr>
+    <tr><td>Sliding window</td><td class="num">512</td><td class="num">512</td><td class="num">1,024</td><td class="num">1,024</td></tr>
+    <tr><td>Native context</td><td class="num">128K</td><td class="num">128K</td><td class="num">256K</td><td class="num">256K</td></tr>
+    <tr><td>Vocabulary</td><td class="num" colspan="4">262K tokens (all sizes)</td></tr>
+    <tr><td>LiveCodeBench v6</td><td class="num">44.0%</td><td class="num">52.0%</td><td class="num">72.0%</td><td class="num">80.0%</td></tr>
+    <tr><td>τ²-bench (agentic tool use)</td><td class="num">24.5%</td><td class="num">42.2%</td><td class="num">69.0%</td><td class="num">76.9%</td></tr>
+    <tr><td>Codeforces Elo</td><td class="num">633</td><td class="num">940</td><td class="num">1,659</td><td class="num">2,150</td></tr>
+  </table></div>
+  <p>Read the last three rows carefully. On agentic tool use (τ²), the 12B is close to the 31B (69% vs 77%), while E4B drops to 42%. That gap is the price the small-model prize asks you to pay.</p>
+  <p>A fifth model, the 26B A4B Mixture-of-Experts, exists but is <b>not allowed</b> in this competition.</p>
+
+  <h3>Hybrid attention: local and global layers</h3>
+  <p>Attention (Chapter 02) is expensive: every token looks at every earlier token. Gemma 4 makes most layers cheaper:</p>
+  <ul>
+    <li><b>Local (sliding-window) layers</b> only look at the last 1,024 tokens (512 on E2B/E4B). They handle nearby detail: the current function, the last command's output.</li>
+    <li><b>Global layers</b> look at the whole context. They are interleaved with the local ones, and the final layer is always global. They connect distant facts: the bug report at the top with the file you read 20 turns later.</li>
+    <li>To save memory on long inputs, global layers share one tensor for keys and values ("unified K/V") and use a position encoding called proportional RoPE (p-RoPE).</li>
+  </ul>
+  <p>Practical meaning: a long context isn't free even with this design. The few global layers carry all long-range recall, and the long-context benchmark (MRCR at 128K) drops from 66% on 31B to 25% on E4B.</p>
+
+  <h3>What "E" means: per-layer embeddings</h3>
+  <p>E2B and E4B give each layer its own small embedding table per token (Per-Layer Embeddings, PLE). These tables are big on disk but are only looked up, not multiplied, so they are cheap to run. That is why E4B is "4.5B effective" but 8B in total. For LoRA it means the part you actually train (the layers) is small.</p>
+
+  <h3>Thinking mode</h3>
+  <p>All Gemma 4 sizes can "think" before answering. In the raw token stream it looks like this:</p>
+<pre>&lt;|channel&gt;thought
+The traceback points at Live.stop … check whether the console is interactive …
+&lt;channel|&gt;{tool call or final answer}</pre>
+  <p>The model card gives two rules that matter for agents:</p>
+  <ul>
+    <li><b>Drop old thoughts from the history.</b> "Thoughts from previous model turns must not be added before the next user turn." The model was trained to see only its final answers from earlier turns.</li>
+    <li><b>Recommended sampling:</b> <code>temperature=1.0</code>, <code>top_p=0.95</code>, <code>top_k=64</code>.</li>
+  </ul>
+
+  <h3>The competition's version of each model</h3>
+  <p>Every allowed checkpoint is <code>-it-qat-w4a16-ct</code>: instruction-tuned, quantization-aware trained, 4-bit weights with 16-bit activations, in a compressed-tensors format vLLM can load. The native context is 128K–256K, but the scorer caps every request at <b>32,768 tokens</b> to fit four L4 GPUs.</p>
+
+  <div class="project"><b class="tag">In our project</b>
+    <ul>
+      <li>Our config and the public 0.24 notebook both use <code>temperature: 0.2</code> and <code>include_thoughts: true</code>. The harness documentation says <code>include_thoughts: true</code> <b>keeps</b> old thoughts in the conversation, which the model card says not to do. <code>include_thoughts: false</code> still lets the model think on each turn but strips old thoughts from the history. That means less context, later compaction, and an input closer to what Gemma was trained on. Neither lever has been tested here yet.</li>
+      <li>Training data cutoff is January 2025. Gemma has never seen the hidden repositories' later code, so it has to read rather than remember.</li>
+    </ul>
+  </div>
+
+  <details class="check"><summary>Check yourself: the bug report is at token 2,000 and the agent is at token 14,000. Which layers can still "see" the bug report directly?</summary>
+    <div>Only the global layers. Every local layer of the 31B sees just the last 1,024 tokens. Information from the bug report reaches the current token only through the global layers (and whatever earlier tokens already absorbed). That's one reason long contexts degrade.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="gemma4"> I've got this</label>
+</section>
+
+<!-- ============ 03 TRAINING ============ -->
+<section class="ch" id="training">
+  <div class="eyebrow">Chapter 03 · The model</div>
+  <h2>How training works</h2>
+  <p class="oneline">Training is <mark>show an example, measure how surprised the model was, nudge every weight to be a little less surprised</mark>, repeated billions of times.</p>
+
+  <h3>The loop</h3>
+  <div class="flow">
+    <div class="box">Text example<small>"x = x + 1"</small></div><span class="arr">→</span>
+    <div class="box">Model predicts<small>each next token</small></div><span class="arr">→</span>
+    <div class="box hl">Loss<small>how surprised?</small></div><span class="arr">→</span>
+    <div class="box">Gradients<small>which way to move each weight</small></div><span class="arr">→</span>
+    <div class="box">Update<small>small step</small></div><span class="arr">↺</span>
+  </div>
+  <ul>
+    <li><b>Loss.</b> For every position, look at the probability the model gave to the token that <i>actually</i> came next. If it said 90%, the loss is small. If it said 0.1%, the loss is large. (Formally: loss = −log(probability of the correct token), called <i>cross-entropy</i>.)</li>
+    <li><b>Gradient.</b> Calculus (backpropagation) tells us, for each of the billions of weights, which direction would make the loss a bit smaller.</li>
+    <li><b>Learning rate.</b> How big a step to take in that direction. Too big and training becomes unstable. Too small and nothing is learned.</li>
+    <li><b>Epoch.</b> One pass over the whole training set. More epochs on a small dataset leads to <b>overfitting</b>: the model memorises the examples instead of learning the pattern.</li>
+  </ul>
+
+  <h3>The stages a model like Gemma went through</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Stage</th><th>Data</th><th>What it learns</th></tr>
+    <tr><td><b>Pretraining</b></td><td>Trillions of tokens of web text, books, code</td><td>Language, facts, code patterns. Becomes a strong autocomplete.</td></tr>
+    <tr><td><b>Instruction tuning (SFT)</b></td><td>Pairs of (request, good answer), including tool-use conversations</td><td>To answer and follow instructions instead of just continuing text.</td></tr>
+    <tr><td><b>Preference / RL</b></td><td>Answers scored by people, reward models, or checkers (e.g. "did the tests pass?")</td><td>To prefer helpful, correct answers. Reasoning models also learn to "think" before answering.</td></tr>
+  </table></div>
+  <p>Only the last two are realistic for people like us, and only in a lightweight form. That is fine-tuning, in Chapter 08.</p>
+
+  <div class="project"><b class="tag">In our project</b>
+    <p>Gemma 4 is already through all three stages. Whatever we do to it later (a LoRA adapter) is a fourth, tiny stage on top. The key fact to remember: <b>training needs examples of the behaviour we want</b>. If Gemma never shows the behaviour, we have nothing to train on. That is why "rejection sampling" (keep only the runs where Gemma solved the bug) is our planned data source.</p>
+  </div>
+
+  <details class="check"><summary>Check yourself: we fine-tune for 10 epochs on 40 examples and the training loss drops to almost zero. Good news?</summary>
+    <div>Probably not. With so few examples and so many passes, the model has likely memorised those 40 trajectories. The only way to know is to measure on tasks it has never seen (a held-out set). Training loss going down only proves it fits the training data.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="training"> I've got this</label>
+</section>
+
+<!-- ============ 04 INFERENCE ============ -->
+<section class="ch" id="inference">
+  <div class="eyebrow">Chapter 04 · The model</div>
+  <h2>Running it on GPUs</h2>
+  <p class="oneline">To produce each token, the GPU has to read <mark>every weight once</mark>. So model size sets both the memory you need and the speed you get.</p>
+
+  <h3>Memory: weights × bytes per weight</h3>
+  <p>Each weight is stored as a number. At 16-bit precision a number takes 2 bytes. Quantization stores it in fewer bits, losing a little accuracy but saving a lot of memory and time.</p>
+  <div class="widget" id="memw">
+    <h4>Weight-memory calculator</h4>
+    <label for="mModel">Model
+      <select id="mModel">
+        <option value="31">Gemma 4 31B</option>
+        <option value="12">Gemma 4 12B</option>
+        <option value="4">Gemma 4 E4B (~4B effective)</option>
+        <option value="2">Gemma 4 E2B (~2B effective)</option>
+      </select></label>
+    <label for="mBits">Precision
+      <select id="mBits">
+        <option value="16">16-bit (bf16)</option>
+        <option value="8">8-bit</option>
+        <option value="4" selected>4-bit (our w4a16)</option>
+      </select></label>
+    <div class="result" id="memOut"></div>
+  </div>
+  <p>Kaggle gives us <b>4 × NVIDIA L4</b> GPUs with 24 GB each, 96 GB in total. The model is split across all four (<b>tensor parallelism</b>: each GPU holds a quarter of every layer). Whatever memory the weights don't use goes to the <b>KV cache</b>.</p>
+  <ul>
+    <li><b>KV cache.</b> When the model attends to earlier tokens, it needs some stored numbers (keys and values) for each of them. Keeping them avoids recomputing the whole history for every new token. It grows with context length, so long agent conversations eat memory.</li>
+    <li><b>Prefix caching.</b> An agent re-sends the whole conversation every turn. The server notices the shared beginning and reuses its KV cache instead of re-reading it. Without this, turn 30 would cost as much as re-reading turns 1–29.</li>
+  </ul>
+
+  <h3>Speed: why smaller is faster</h3>
+  <p>Writing tokens one at a time is limited by how fast the GPU can <i>read memory</i>, not by how fast it can do maths. Fewer bytes of weights means more tokens per second. That is the whole case for the smaller models: the same 4.5 minutes buys more agent steps, at the cost of a less capable brain per step.</p>
+
+  <div class="project"><b class="tag">In our project</b>
+    <ul>
+      <li>Our model name <code>gemma-4-31b-it-qat-w4a16-ct</code> decodes as: 31B parameters · <b>it</b> = instruction-tuned · <b>qat</b> = quantization-aware training (trained to stay good at 4 bits) · <b>w4a16</b> = weights in 4 bits, calculations (activations) in 16 bits.</li>
+      <li><b>vLLM</b> is the server that loads the weights on the four L4s and answers the harness's requests, with the KV cache and prefix caching built in.</li>
+      <li>Measured on our E2 run: Gemma 31B writes about <b>31 tokens per second</b> on the 4 L4s, and 85% of each step's time is spent writing. Most practice tasks ran to the 4.5-minute limit. That is why "12B vs 31B at the same time limit" is a real experiment and not a guess (Chapter 06c has the details).</li>
+    </ul>
+  </div>
+
+  <details class="check"><summary>Check yourself: E4B is about 8× smaller than 31B. Will it solve 8× more tasks?</summary>
+    <div>No. It will take many more steps per minute, but each step is a weaker decision. Whether "more, weaker steps" beats "fewer, stronger steps" is an empirical question that depends on the task. It is exactly the kind of thing we measure instead of guess.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="inference"> I've got this</label>
+</section>
+
+<!-- ============ 05 TOOLS ============ -->
+<section class="ch" id="tools">
+  <div class="eyebrow">Chapter 05 · The agent</div>
+  <h2>Chat format and tool calls</h2>
+  <p class="oneline">A "conversation" and a "tool call" are both just <mark>text in a special format</mark> that a program writes in and parses out.</p>
+
+  <h3>The chat template</h3>
+  <p>The model only reads one long token sequence. A conversation with roles is flattened into that sequence with special marker tokens, roughly like this (simplified):</p>
+<pre>&lt;start_of_turn&gt;system
+You are a software engineer. Tools available: bash(command), edit_file(path, old, new) …
+&lt;end_of_turn&gt;
+&lt;start_of_turn&gt;user
+Issue: Table.add_row crashes when a cell is None …
+&lt;end_of_turn&gt;
+&lt;start_of_turn&gt;model
+(thinking) The crash is probably in rich/table.py …
+{"tool_call": {"name": "bash", "args": {"command": "grep -n 'def add_row' rich/table.py"}}}
+&lt;end_of_turn&gt;</pre>
+  <p>Instruction tuning (Chapter 03) is what taught the model to respect these markers and to write tool calls in exactly this shape.</p>
+
+  <h3>How a tool call travels</h3>
+  <div class="flow">
+    <div class="box">Model writes text<small>tool-call format</small></div><span class="arr">→</span>
+    <div class="box hl">Tool parser<small>text → JSON</small></div><span class="arr">→</span>
+    <div class="box">Harness runs it<small>bash in sandbox</small></div><span class="arr">→</span>
+    <div class="box">Output as text<small>appended to chat</small></div>
+  </div>
+  <ul>
+    <li>The <b>tool parser</b> inside vLLM reads the model's text and extracts the function name and arguments. If the model writes malformed JSON, the call fails and the agent has to recover.</li>
+    <li>The <b>reasoning parser</b> splits the model's "thinking" tokens from its visible answer.</li>
+    <li>Tools are <b>described in the prompt</b>. The model doesn't "have" tools; it has text describing them and has learned to emit calls in the expected shape.</li>
+  </ul>
+
+  <div class="project"><b class="tag">In our project</b>
+    <p>The scorer runs vLLM with Gemma's own tool and reasoning parsers. The forum reports a parser bug: tool arguments that are <b>lists</b> can send the server into a loop that freezes it for the rest of the run. One team's identical submission scored 0.18, then 0.01, probably because of this. Lesson: <b>tool design is part of reliability</b>. Prefer tools with simple string arguments.</p>
+  </div>
+
+  <details class="check"><summary>Check yourself: can a prompt rule like "never call tools with lists" fully prevent the parser bug?</summary>
+    <div>Not reliably. Our paper found Gemma follows prompt rules literally but inconsistently. The robust fix is structural: give the agent no tool that takes a list, so the situation cannot arise.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="tools"> I've got this</label>
+</section>
+
+<!-- ============ 06 HARNESS ============ -->
+<section class="ch" id="harness">
+  <div class="eyebrow">Chapter 06 · The agent</div>
+  <h2>The harness: the program around the model</h2>
+  <p class="oneline">The harness is <mark>the loop that turns a text generator into an agent</mark>: build the prompt, call the model, run the tool, append the result, repeat until a limit.</p>
+
+  <div class="flow">
+    <div class="box">Task<small>repo + bug report</small></div><span class="arr">→</span>
+    <div class="box hl">Agent loop<small>model ⇄ tools</small></div><span class="arr">→</span>
+    <div class="box">git diff<small>= the patch</small></div><span class="arr">→</span>
+    <div class="box">Hidden tests<small>fail→pass?</small></div><span class="arr">→</span>
+    <div class="box">Score<small>% resolved</small></div>
+  </div>
+
+  <h3>The pieces</h3>
+  <ul>
+    <li><b>ADK</b> (Google's Agent Development Kit) supplies the building blocks: an <code>LlmAgent</code> (a model + instructions + tools), sub-agents, a runner that drives the loop, and session/event history.</li>
+    <li><b>swegemma</b> is Kaggle's harness on top of ADK. It sets up each repository in a sandbox, gives the agent shell and file tools, enforces the budgets, collects the final <code>git diff</code>, and grades it.</li>
+    <li><b>Grading.</b> The patch is applied to a clean copy of the repo. Hidden tests that failed before the fix must now pass (<i>FAIL_TO_PASS</i>), and tests that passed before must still pass (<i>PASS_TO_PASS</i>). It's all or nothing per task.</li>
+  </ul>
+
+  <h3>What we control, and what we don't</h3>
+  <div class="tablewrap"><table>
+    <tr><th>We control (files in the submission)</th><th>Fixed by Kaggle</th></tr>
+    <tr><td><code>agent.yaml</code> — which agents, which tools<br><code>prompts/</code> — the instructions<br><code>sub_agents/</code> — helper agents<br><code>eval_config.yaml</code> — time and step budgets<br><code>sampling.yaml</code> — temperature, thinking budget<br><code>adapters/</code> — optional LoRA weights</td>
+        <td>The harness code (swegemma, ADK 1.36)<br>The vLLM server settings<br>4 × L4 hardware<br>12 hours total for all hidden tasks<br>The compaction behaviour</td></tr>
+  </table></div>
+
+  <div class="project"><b class="tag">In our project</b>
+    <p>Our budgets are <code>max_time_minutes: 4.5</code>, <code>max_tool_calls: 100</code>, and <code>timeout_seconds: 120</code> per shell command. The 4.5 minutes is a safety margin inside the 12-hour total. In our traces the model usually opens the right file within the first few calls but runs out of time before finishing the fix. <b>Time, not finding the bug, is our bottleneck.</b></p>
+  </div>
+
+  <details class="check"><summary>Check yourself: an agent writes a perfect fix, then runs the test suite, and time runs out mid-run. Does it score?</summary>
+    <div>Usually yes. The patch is the <code>git diff</code> of the working tree when the agent stops, and the edit is already on disk. What loses tasks is running out of time <i>before</i> the edit is made, or leaving a half-made edit.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="harness"> I've got this</label>
+</section>
+
+<!-- ============ 06b HARNESS DEEP ============ -->
+<section class="ch" id="harness-deep">
+  <div class="eyebrow">Chapter 06b · The agent</div>
+  <h2>The harness, exactly</h2>
+  <p class="oneline">Every task runs in <mark>two sealed containers</mark>: one where the agent works, one where its patch is judged. Knowing each step tells you where points are won and lost.</p>
+  <p class="src">Source: HARNESS_README.md from the competition data (swegemma 0.2.11, adk-submission 0.2.13).</p>
+
+  <h3>Three libraries</h3>
+  <ul>
+    <li><b>adk-submission</b> compiles our YAML into an ADK agent. It never runs Python we write. It also starts vLLM.</li>
+    <li><b>adk-eval-core</b> provides the sandboxes, file-editing logic, token tracking, retries, and trace files.</li>
+    <li><b>swegemma</b> runs the SWE-bench style task: builds the prompt, provides the 9 tools, extracts the patch, runs the tests.</li>
+  </ul>
+
+  <h3>Phase 1: Container A, where the agent works</h3>
+  <ol>
+    <li>Unpack the repository at the commit just before the real fix. Git history after that commit does not exist, so the agent can't peek.</li>
+    <li>Install the package in editable mode and copy in pre-built test dependencies (no internet, 4 GB RAM, 2 CPUs).</li>
+    <li>Write <code>pytest.ini</code> and <code>conftest.py</code>, then commit everything as <code>baseline</code>.</li>
+    <li><b>Start the clock</b> (setup time isn't charged to the agent) and send the first message.</li>
+    <li>Loop: the model calls tools, the harness runs them, until <code>submit_patch</code>, a budget runs out, or 3 nudges in a row produce no tool call.</li>
+    <li>Extract the patch: <code>git add -N . &amp;&amp; git diff</code> against baseline, with any change to test or config files stripped out. <b>This happens even if the agent never calls <code>submit_patch</code>.</b></li>
+  </ol>
+
+  <h3>The first message the agent sees</h3>
+  <p>The harness writes it, not us. Seven parts, in order: the repository name and problem statement; hints (if any); the budget; environment rules; standard instructions; the code-graph tool list (if declared); and a directory listing (up to 200 entries, three levels deep). Our <code>instruction</code> (the system prompt) sits above all of this. In our traces this opening is about <b>3,700–4,500 tokens</b> before the agent has done anything.</p>
+
+  <h3>Limits inside the loop</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Limit</th><th>Value</th><th>Set by</th></tr>
+    <tr><td>Time per task</td><td class="num">we choose</td><td><code>max_time_minutes</code></td></tr>
+    <tr><td>Tool calls per task</td><td class="num">we choose</td><td><code>max_tool_calls</code> (<code>submit_patch</code> and <code>get_status</code> are free)</td></tr>
+    <tr><td>Model turns per task</td><td class="num">we choose (default 500)</td><td><code>max_turns</code></td></tr>
+    <tr><td>One shell command</td><td class="num">we choose (default 300 s)</td><td><code>timeout_seconds</code></td></tr>
+    <tr><td>Output returned per command</td><td class="num">5,000 chars</td><td>fixed</td></tr>
+    <tr><td><code>read_file</code></td><td class="num">150 lines / 10,000 chars</td><td>fixed</td></tr>
+    <tr><td>One request to the model</td><td class="num">32,768 tokens</td><td>fixed</td></tr>
+    <tr><td>Compaction trigger</td><td class="num">14,336 tokens</td><td>fixed (every 15 events, keeps the last 5)</td></tr>
+  </table></div>
+
+  <h3>Nudges</h3>
+  <p>If a turn ends without a tool call, the harness sends one of three messages. "You hit the token limit while thinking, act now." "Your tool call was cut off, use smaller edits." Or plain "Please continue." After 3 nudges in a row with no tool call, the task ends.</p>
+  <h3>The budget warning (a hidden switch)</h3>
+  <p>When few tool calls are left, the harness adds a line to the tool's answer: <i>"Only 9 tool call(s) remaining (19/28 used). Finalize your edits and call submit_patch soon."</i> We read the harness code (<code>swegemma/tools/base.py</code>, lines 47–56) and found two rules: the warning appears <b>only in the last 10 calls</b>, and <b>never</b> if <code>max_tool_calls</code> is below 20.</p>
+  <p>So the call limit is not just a ceiling. It also decides <b>when the agent is told to hurry</b>. With our old 100 calls, the warning would start at call 90, and our agent never got that far: it never heard it. With 28 calls it starts at call 19, right where our agent should switch from reading to editing. Research agrees that agents need to <i>know</i> their remaining budget (Google DeepMind's "Budget Tracker", 2025).</p>
+
+  <h3>Phase 2: Container B, where the patch is judged</h3>
+  <ol>
+    <li>Fresh copy of the repo, same setup, new baseline.</li>
+    <li>Apply the patch, trying four increasingly forgiving methods. If all fail, the task fails.</li>
+    <li>Reset any test or runner-config file the patch touched, then apply the hidden <code>test_patch</code>.</li>
+    <li>Run pytest on the target tests (5-minute limit). <b>Resolved</b> only if pytest exits 0 and every required test passed, none skipped.</li>
+  </ol>
+
+  <div class="project"><b class="tag">In our project</b>
+    <ul>
+      <li><b>An edit on disk counts</b> even without <code>submit_patch</code>. So the worst outcome is no edit at all, not an unfinished checking step.</li>
+      <li>Compaction at <b>14,336 tokens</b> is under half the 32K window. With file reads of 1,500–2,000 tokens each, it arrives after roughly 6–8 reads.</li>
+      <li>Scratch files in <code>/workspace</code> end up in the patch; files in <code>/tmp</code> don't. Test-file edits are silently thrown away.</li>
+    </ul>
+  </div>
+
+  <details class="check"><summary>Check yourself: the agent fixes the source, writes <code>/workspace/test_repro.py</code>, and times out. What gets graded?</summary>
+    <div>The source fix. <code>test_repro.py</code> matches the protected test-file pattern (<code>test_*.py</code>), so it is stripped from the patch. The fallback extraction runs because the agent timed out, and the source edit is still there. (A scratch file named <code>repro.py</code> would <i>not</i> be stripped, and would be part of the patch.)</div></details>
+  <label class="gotit"><input type="checkbox" data-done="harness-deep"> I've got this</label>
+</section>
+
+<!-- ============ 06c ANATOMY ============ -->
+<section class="ch" id="anatomy">
+  <div class="eyebrow">Chapter 06c · The agent</div>
+  <h2>Anatomy of a real run</h2>
+  <p class="oneline">Two real tasks from our E2 run (Gemma 4 31B, 4.5-minute limit), turn by turn. <mark>One finished in 2 minutes; the other read for 4 minutes and never edited.</mark></p>
+  <p class="src">Data: data/runs/gemma4-e2 traces. "ctx" = tokens sent to the model on that turn; "out" = tokens it wrote (thinking + tool call).</p>
+
+  <h3>Task A: rich_3905, solved in 116 s</h3>
+  <p>Issue: "Don't output an extra blank line when the progress display is disabled."</p>
+  <div class="tablewrap"><table class="trace">
+    <tr><th>#</th><th>time</th><th>+s</th><th>ctx</th><th>out</th><th>what the agent did</th></tr>
+    <tr><td>1</td><td>5</td><td>5.3</td><td>4,462</td><td>106</td><td class="what">read <code>rich/progress.py</code> (first 150 lines)</td></tr>
+    <tr><td>2–3</td><td>10</td><td>4.8</td><td>6,187</td><td>113</td><td class="what">grep for <code>class Progress</code>, read further down</td></tr>
+    <tr class="slow"><td>4</td><td>47</td><td>36.6</td><td>7,916</td><td>1,117</td><td class="what">wrote a reproduction script, with long thinking first</td></tr>
+    <tr><td>5–6</td><td>53</td><td>5.9</td><td>9,155</td><td>165</td><td class="what">ran it; read <code>rich/live.py</code></td></tr>
+    <tr class="edit"><td>7</td><td>78</td><td>25.6</td><td>10,924</td><td>756</td><td class="what"><b>edited</b> <code>Progress.stop()</code></td></tr>
+    <tr><td>8–10</td><td>94</td><td>15.8</td><td>12,415</td><td>461</td><td class="what">re-ran the repro, adjusted it, ran again</td></tr>
+    <tr><td>11–14</td><td>116</td><td>22.3</td><td>12,971</td><td>669</td><td class="what">submitted, deleted the repro script, submitted again, summary</td></tr>
+  </table></div>
+  <p>The story: <b>found the file on call 1, first source edit at 78 seconds</b>, then verified. The two slow steps are the ones where it wrote a lot (1,117 and 756 tokens).</p>
+
+  <h3>Task B: rich_3777, failed, no edit in 224 s</h3>
+  <p>Issue: add a <code>TTY_INTERACTIVE</code> environment variable to turn off animations in CI.</p>
+  <div class="tablewrap"><table class="trace">
+    <tr><th>#</th><th>time</th><th>+s</th><th>ctx</th><th>out</th><th>what the agent did</th></tr>
+    <tr><td>1–6</td><td>17</td><td>17.2</td><td>6,171</td><td>449</td><td class="what">grep <code>TTY_COMPATIBLE</code>; read <code>console.py</code> in small slices</td></tr>
+    <tr><td>7–11</td><td>30</td><td>13.0</td><td>8,605</td><td>304</td><td class="what">read <code>progress.py</code>, then all of <code>live.py</code></td></tr>
+    <tr><td>12–14</td><td>38</td><td>7.8</td><td>10,720</td><td>190</td><td class="what">grep <code>def set_live</code>; read console.py 810–850</td></tr>
+    <tr><td>15–20</td><td>70</td><td>31.6</td><td>14,739</td><td>883</td><td class="what">read <code>status.py</code>, more console.py slices</td></tr>
+    <tr class="cmp"><td>21</td><td>100</td><td>30.4</td><td><b>3,679</b></td><td>73</td><td class="what"><b>compaction</b>: 14.7K → 3.7K tokens. The summary call itself took about 30 s</td></tr>
+    <tr><td>22–25</td><td>118</td><td>18.3</td><td>5,319</td><td>562</td><td class="what">re-read console.py 920–960 (already read at step 4)</td></tr>
+    <tr><td>26–31</td><td>166</td><td>47.9</td><td>9,479</td><td>1,298</td><td class="what">re-read all of <code>live.py</code> (already read at step 11)</td></tr>
+    <tr><td>32–34</td><td>188</td><td>22.1</td><td>11,107</td><td>659</td><td class="what">grep <code>def set_live</code> <b>again</b>; console.py 810–850 <b>again</b></td></tr>
+    <tr><td>35–38</td><td>224</td><td>35.4</td><td>12,950</td><td>1,066</td><td class="what">more live.py slices; time runs out with nothing edited</td></tr>
+  </table></div>
+  <p>The story: 38 calls, 25 reads, 0 edits. After compaction it lost track of what it had read and <b>repeated its own exploration step by step</b>. The bug report asked for a feature in a well-known place; the agent never committed to an edit.</p>
+
+  <h3>Across all 30 tasks of the run</h3>
+  <div class="stats">
+    <div class="stat"><b>31 tok/s</b><span>Gemma 31B writing speed on 4 × L4</span></div>
+    <div class="stat"><b>85%</b><span>of step time is spent writing tokens</span></div>
+    <div class="stat"><b>22 / 30</b><span>tasks hit compaction</span></div>
+    <div class="stat"><b>15 / 22</b><span>of those repeated an identical earlier call afterwards</span></div>
+    <div class="stat"><b>11 / 17</b><span>failed tasks never edited a source file</span></div>
+  </div>
+  <p>What this teaches, in order of importance:</p>
+  <ol>
+    <li><b>Time = tokens written.</b> Each step costs about 1.5 s plus 32 ms per output token. A 1,000-token thinking block costs 32 seconds. Reading a file costs little; thinking at length costs a lot.</li>
+    <li><b>Most failures are "never edited", not "edited wrong".</b> 11 of 17 failures produced no source change at all. Any fix that makes the agent commit to an edit earlier attacks the biggest pile.</li>
+    <li><b>Compaction causes amnesia.</b> It fires at 14K tokens, takes ~30 s itself, and afterwards the agent often repeats its own reads.</li>
+    <li><b>4.5 minutes is tight.</b> 17 of 30 tasks ran to within 30 s of the limit.</li>
+  </ol>
+
+  <div class="project"><b class="tag">In our project</b>
+    <p>Each lesson points at a lever: an edit deadline and fewer calls (the 0.24 notebook's call plan and 28-call cap), more time per task (8 minutes), smaller context so compaction fires later (<code>include_thoughts: false</code>, shorter reads), and a faster model (12B). These become experiments in Chapter 11.</p>
+  </div>
+
+  <details class="check"><summary>Check yourself: if we doubled the time limit, would Task B have been solved?</summary>
+    <div>Probably not by itself. It was looping, not progressing; more time likely means more re-reading. Time helps tasks like A that were on the right track. B needed something that forces a decision (an edit deadline) or prevents the amnesia (less context, so no compaction).</div></details>
+  <label class="gotit"><input type="checkbox" data-done="anatomy"> I've got this</label>
+</section>
+
+<!-- ============ 07 CONTEXT ============ -->
+<section class="ch" id="context">
+  <div class="eyebrow">Chapter 07 · The agent</div>
+  <h2>Context engineering</h2>
+  <p class="oneline">The model knows only what is in its context window right now. Context engineering is <mark>deciding what goes in, in what order, and what gets thrown out</mark>.</p>
+
+  <p>Prompt engineering is about the wording of the instructions. Context engineering is wider: it covers <i>everything</i> the model sees on each turn, most of which isn't written by us at all. A typical agent conversation at turn 20 might look like this:</p>
+  <div class="ctxbar" role="img" aria-label="Context window at turn 20: system prompt 8%, task 6%, tool outputs 58%, model's own messages 18%, free 10%">
+    <div style="width:8%;background:var(--accent);color:var(--bg)">sys</div>
+    <div style="width:6%;background:var(--good);color:var(--bg)">task</div>
+    <div style="width:58%;background:var(--mark);color:var(--mark-ink)">tool outputs (files, grep, test logs)</div>
+    <div style="width:18%;background:var(--muted);color:var(--bg)">model</div>
+    <div style="width:10%;background:var(--paper);color:var(--muted)">free</div>
+  </div>
+  <div class="legend"><span><i style="background:var(--accent)"></i>system prompt</span><span><i style="background:var(--good)"></i>bug report</span><span><i style="background:var(--mark)"></i>tool outputs</span><span><i style="background:var(--muted)"></i>model's own turns</span><span>illustrative proportions</span></div>
+
+  <h3>Why it matters</h3>
+  <ul>
+    <li><b>Tool output dominates.</b> The instructions we carefully write are a small slice. Most of the window is files and logs.</li>
+    <li><b>Long context is slower.</b> Every turn re-reads the whole history (prefix caching helps but doesn't remove the cost), and the KV cache grows.</li>
+    <li><b>Long context is dumber.</b> Models attend less reliably to details buried in the middle of a long context. A key line from turn 3 can get lost by turn 25.</li>
+    <li><b>Full context forces compaction.</b> When the window fills, the harness summarises older turns. If the summary drops something important, the model "forgets" it.</li>
+  </ul>
+
+  <h3>The toolbox</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Technique</th><th>What it does</th></tr>
+    <tr><td><b>Smaller tool outputs</b></td><td>Read line ranges, not whole files; grep with limits; truncate test logs to the failures.</td></tr>
+    <tr><td><b>Sub-agents</b></td><td>A helper with a fresh, empty context does one job (e.g. "find the file") and returns a short answer. The main agent's window stays clean.</td></tr>
+    <tr><td><b>Pipelines</b></td><td>Fixed stages (localise → fix → check), each with its own focused context.</td></tr>
+    <tr><td><b>Good ordering</b></td><td>Put stable content (instructions) first so prefix caching works; put the most important facts near the end, where the model attends best.</td></tr>
+    <tr><td><b>Controlled compaction</b></td><td>Decide what a summary must keep (files touched, last error).</td></tr>
+  </table></div>
+
+  <div class="project"><b class="tag">In our project</b>
+    <ul>
+      <li>Our paper ("Asking vs. Adding a Stage") tested two ways to change behaviour. <b>Asking</b> (a prompt rule) gave literal but shallow compliance. <b>Adding a stage</b> (a localiser before the fixer) changed behaviour on the dev set, but on the held-out set neither moved the number of solved tasks.</li>
+      <li>The forum found that ADK's built-in compaction <b>drops tool calls and their results</b> from the summary, and we can't configure it. So the practical move is to <b>avoid filling the window</b> in the first place.</li>
+      <li>ADK 1.36's <code>ParallelAgent</code> is broken with tools, so sub-agents should be sequential and tool-free, or have a very small tool set.</li>
+    </ul>
+  </div>
+
+  <details class="check"><summary>Check yourself: the agent re-opens a file it already read at turn 4. What are two possible reasons?</summary>
+    <div>(1) The earlier read was compacted away, so the content is no longer in the window. (2) It is still in the window but buried in the middle of a long context, so the model didn't attend to it. Both are context problems, not "intelligence" problems.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="context"> I've got this</label>
+</section>
+
+<!-- ============ 07b PLAYBOOK ============ -->
+<section class="ch" id="playbook">
+  <div class="eyebrow">Chapter 07b · The agent</div>
+  <h2>The standard playbook</h2>
+  <p class="oneline">This competition is a small-model version of <mark>SWE-bench</mark>, and the field has a well-known set of designs and training recipes for it. Knowing them tells you what is normal, what is new, and what fits our limits.</p>
+
+  <h3>The benchmark lineage</h3>
+  <ul>
+    <li><b>SWE-bench</b> (2023): real GitHub issues from Python projects, graded by hidden tests. Our competition copies its format exactly: problem statement, base commit, gold patch, test patch, FAIL_TO_PASS / PASS_TO_PASS.</li>
+    <li><b>SWE-bench Lite / Verified</b>: smaller, cleaner subsets used to compare systems. Most published numbers refer to these.</li>
+  </ul>
+
+  <h3>Four ways to build the agent (scaffolds)</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Design</th><th>Idea</th><th>Fit here</th></tr>
+    <tr><td><b>SWE-agent</b></td><td>Design the <i>tools</i> for the model ("agent-computer interface"): a file viewer with line numbers, a search that returns short results, an edit command that checks syntax. Tool design mattered as much as the model.</td><td>Partly. Our tools are fixed, but we control how the agent is told to use them (short greps, line-range reads).</td></tr>
+    <tr><td><b>Agentless</b></td><td>No free-running agent. A fixed pipeline: localise (file → function → lines), generate several candidate patches, validate them with tests, pick one. Simple and cheap.</td><td>Partly. Our paper's localiser stage was this idea. Multiple candidates are hard to afford in our time budget.</td></tr>
+    <tr><td><b>OpenHands / CodeAct</b></td><td>The agent acts by writing code and shell commands in a general sandbox.</td><td>Similar to what <code>run_command</code> already gives us.</td></tr>
+    <tr><td><b>Minimal bash agent</b></td><td>The SWE-agent team's later finding: with a strong model, a ~100-line loop with only a shell tool is competitive.</td><td>Relevant. The 0.24 notebook is basically this, plus a strict call plan.</td></tr>
+  </table></div>
+
+  <h3>Making the agent better without training</h3>
+  <ul>
+    <li><b>Error analysis first.</b> Read failed traces, sort failures into buckets (never edited, wrong file, wrong fix, broken patch), fix the biggest bucket. Chapter 06c is a first pass.</li>
+    <li><b>Budget and step design.</b> Cap calls, set an edit deadline, keep outputs short.</li>
+    <li><b>Test-time scaling.</b> Several attempts, then pick the best with tests or a judge. Very effective with big budgets; mostly out of reach inside 12 hours on our hardware.</li>
+  </ul>
+
+  <h3>Making the model better: training recipes</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Recipe</th><th>How it works</th><th>Published result</th></tr>
+    <tr><td><b>SWE-Gym</b><br>(rejection sampling fine-tuning)</td><td>Run an agent on many real tasks that have executable tests; keep only the runs that passed; fine-tune on those trajectories.</td><td>491 trajectories lifted a 32B Qwen coder by +13.6 points on SWE-bench Verified (to 20.6%).</td></tr>
+    <tr><td><b>SWE-smith</b><br>(synthetic tasks + distillation)</td><td>Create thousands of new bug-fix tasks automatically (mutate code, revert PRs), run a strong model on them, fine-tune a smaller model on the solved trajectories.</td><td>Trained SWE-agent-LM-32B, among the strongest open 32B agents at release.</td></tr>
+    <tr><td><b>RL</b> (SWE-RL, DeepSWE and others)</td><td>Let the model try tasks and reward it when tests pass (or the patch resembles the real fix), updating it to make good runs more likely.</td><td>Strong results, but needs far more compute than we have.</td></tr>
+  </table></div>
+  <p>The common thread: <b>trajectories that end in passing tests are the training data</b>. Where they come from (the model itself, or a stronger teacher) is the main design choice.</p>
+
+  <h3>What fits our project</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Procedure</th><th>Feasible?</th><th>Why</th></tr>
+    <tr><td>Error analysis on our traces</td><td>Yes, now</td><td>We have hundreds of traces and analysis code already.</td></tr>
+    <tr><td>Budget and call-plan design</td><td>Yes, now</td><td>Config only; the 0.24 notebook shows it matters.</td></tr>
+    <tr><td>Rejection sampling fine-tuning on Gemma's own solved runs</td><td>Yes, from 7 Nov</td><td>We already own many solved 31B trajectories; more come with each run. Training a small model on 31B's solved runs is distillation within the Gemma family, which our data rule allows.</td></tr>
+    <tr><td>Extra tasks from public data (e.g. FreshSWE-Py)</td><td>Maybe</td><td>More tasks means more trajectories and an extra test set; setting them up costs time.</td></tr>
+    <tr><td>RL</td><td>No</td><td>Compute.</td></tr>
+    <tr><td>Teacher trajectories written by Claude</td><td>No</td><td>Our own rule.</td></tr>
+  </table></div>
+
+  <details class="check"><summary>Check yourself: SWE-Gym gained 13.6 points with 491 trajectories. Why might the forum's LoRA attempts on E4B have failed with a similar number?</summary>
+    <div>Several reasons can stack: a much smaller base model (E4B vs a 32B coder), trajectories from a different scaffold or longer budget than the scorer's, too few epochs or too many, and measurement on a noisy leaderboard. A trajectory only teaches well if it looks like what the model will face at scoring time: same tools, same budget, same prompt.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="playbook"> I've got this</label>
+</section>
+
+<!-- ============ 08 LORA ============ -->
+<section class="ch" id="lora">
+  <div class="eyebrow">Chapter 08 · Changing the model</div>
+  <h2>Fine-tuning and LoRA</h2>
+  <p class="oneline">Fine-tuning continues training on our own examples. LoRA does it cheaply by <mark>freezing the model and training a small add-on</mark> that slightly shifts its outputs.</p>
+
+  <h3>Full fine-tuning vs LoRA</h3>
+  <p>Full fine-tuning updates all 31 billion weights. That needs memory for the weights, their gradients, and optimizer state (several times the model size) and a lot of GPU time. It is out of reach on Kaggle.</p>
+  <p><b>LoRA</b> (Low-Rank Adaptation) leaves the original weights untouched. For some of the big weight matrices <code>W</code> inside each layer, it learns a small correction made of two thin matrices:</p>
+<pre>output = W·x  +  (B·A)·x       W: frozen, d × d
+                               A: r × d   (trained)
+                               B: d × r   (trained)   r = "rank", e.g. 8–64</pre>
+  <p>Because <code>r</code> is tiny compared to <code>d</code>, <code>A</code> and <code>B</code> together hold far fewer numbers than <code>W</code>. Play with it:</p>
+  <div class="widget" id="lorw">
+    <h4>LoRA size calculator (one weight matrix)</h4>
+    <label for="lD">Matrix size d × d, d = <input type="number" id="lD" value="4096" min="256" max="16384" step="256"></label>
+    <label for="lR">Rank r <input type="range" id="lR" min="1" max="128" step="1" value="16"> <span id="lRv" class="result">16</span></label>
+    <div class="result" id="lorOut"></div>
+  </div>
+  <p>The idea behind it: the change needed to adapt a model to a new task is usually "simple", so a low-rank correction captures most of it.</p>
+
+  <h3>The knobs</h3>
+  <ul>
+    <li><b>Rank (r)</b>: capacity of the adapter. Higher means it can learn more, and also overfit more.</li>
+    <li><b>Alpha</b>: a scaling factor on the correction (often set to r or 2r).</li>
+    <li><b>Target modules</b>: which matrices get adapters (attention projections, MLP projections).</li>
+    <li><b>Learning rate, epochs</b>: as in Chapter 03.</li>
+    <li><b>QLoRA</b>: keep the frozen base in 4-bit while training the adapter in higher precision. This is how big models fit on small GPUs.</li>
+  </ul>
+
+  <h3>Training data for an agent</h3>
+  <p>For agents, an example is a whole conversation: system prompt, task, then the model's turns and tool results. We train with <b>loss only on the model's own turns</b> (masking). We want it to learn what to <i>say</i>, not to predict what <code>grep</code> will print.</p>
+  <div class="flow">
+    <div class="box">Run Gemma on many tasks</div><span class="arr">→</span>
+    <div class="box">Keep only solved runs<small>tests passed</small></div><span class="arr">→</span>
+    <div class="box hl">Train LoRA on them</div><span class="arr">→</span>
+    <div class="box">Measure on unseen tasks</div>
+  </div>
+  <p>This is <b>rejection sampling fine-tuning</b>: the model learns from its own best behaviour. It can teach habits the model already shows sometimes (edit earlier, read less) more reliably. It can't teach skills the model never shows.</p>
+
+  <div class="project"><b class="tag">In our project</b>
+    <ul>
+      <li>The sample submission already has adapter slots (<code>adapters/main_lora</code>, <code>adapters/tool_lora</code>). Different agents can use different adapters, but every agent must use the same base model.</li>
+      <li>The hosts say to train on the <b>unquantized</b> weights; the scorer attaches the adapter to the 4-bit model.</li>
+      <li>Our rule: <b>Claude never writes training trajectories</b>. Data comes from Gemma's own runs or public datasets.</li>
+      <li>Forum evidence so far: adapters on E4B learned <i>style</i> (shorter runs, fewer tool calls) but didn't clearly beat the base model. One team saw a gain from training only the "find the file" step. A careful, honestly measured LoRA study is useful whatever the outcome.</li>
+      <li><b>The adapters we ship today do nothing.</b> The official placeholders are rank 4, cover only layer 0, and their <code>B</code> matrices are all zeros, so <code>B·A = 0</code>. Every score so far is the bare model plus our settings.</li>
+    </ul>
+  </div>
+
+  <h3>How the harness uses an adapter</h3>
+<pre>submission.zip
+└── adapters/main_lora/
+      adapter_config.json          rank r, alpha, target modules, base model
+      adapter_model.safetensors    the trained A and B matrices
+        │
+        ▼  harness scans adapters/ at start-up (swegemma/cli.py)
+   vLLM serves  "Gemma 31B + main_lora"
+        ▲
+agent.yaml:  adapter: main_lora   ← every request from the main agent uses it</pre>
+  <ul>
+    <li>The format is standard <b>PEFT LoRA</b>, what Hugging Face training saves by default. Swapping adapters means swapping files, no code changes.</li>
+    <li>vLLM rounds the rank up to 1, 8, 16, 32, 64, 128… Higher rank is slower to serve, and our time budget is already tight.</li>
+    <li>The whole zip must stay under 3 GiB. A rank-16 adapter for 31B is a few hundred MB.</li>
+    <li>The served model is the 4-bit <code>w4a16</code> checkpoint, which can't be trained directly. The usual route is to train on the 16-bit release loaded in 4-bit (QLoRA), then serve the adapter on the official checkpoint.</li>
+  </ul>
+
+  <div class="project"><b class="tag">Next in our project: L0, can we even do it?</b>
+    <p>Before any "does it help?" experiment, five pass/fail gates (plan entry L0, drafted 8 Nov): <b>F1</b> a trainable 31B base loads on Kaggle's 4×L4; <b>F2</b> 20 training steps run without running out of memory, and one full pass over the data fits in one 12-hour session; <b>F3</b> the saved adapter loads in the real harness and the agent finishes a task; <b>F4</b> the adapter measurably changes the model's output; <b>F5</b> it slows the model by 10% or less. Data: the 103 public runs where Gemma 31B itself solved a task with our exact 8-min / 28-call budget, from 52 repositories that don't overlap our test tasks at all.</p>
+    <p><b>Status 14 Nov:</b> on 31B, LoRA trains and works but is too slow to train fully and slows serving, so it is closed (<a href="#l0">08b</a>). On the small E4B model it passed every gate and is training now (<a href="#small">08c</a>).</p>
+    <p><b>Status 15 Nov:</b> the first E4B adapter (S1) was rejected: +1 bug and three times slower (<a href="#s2s1">08d</a>). A second, properly built adapter (S1v2) is training on a rented GPU tonight (<a href="#s1v2">08e</a>).</p>
+    <p><b>Status 21 Nov:</b> both S1v2 adapters failed their loop check. They thought about twice as long per step and ran out of time on 6 of 8 bugs. The small-model track is closed; plain E4B (S0) is the final pick (<a href="#s1v2">08e</a>, section 9).</p>
+  </div>
+
+  <details class="check"><summary>Check yourself: why mask the loss on tool outputs?</summary>
+    <div>Tool outputs are written by the environment, not the model. Training on them would teach the model to predict file contents and test logs, which wastes capacity and can make it "hallucinate" outputs instead of calling tools.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="lora"> I've got this</label>
+</section>
+
+<!-- ============ 08b L0 IN PRACTICE ============ -->
+<section class="ch" id="l0">
+  <div class="eyebrow">Chapter 08b · Changing the model</div>
+  <h2>L0 in practice: training a 31B LoRA on Kaggle</h2>
+  <p class="oneline">Before asking "does a LoRA make our agent better?", we ask a smaller question: <mark>can we train one at all on Kaggle's 4 × L4, and serve it?</mark> This chapter tells that story from scratch, including the two runs that failed and why.</p>
+
+  <div class="stats">
+    <div class="stat"><b>F0 ✓</b><span>data checked (CPU, free)</span></div>
+    <div class="stat"><b>F1 ✓</b><span>31B loads on 4 × L4 in 8.5 min</span></div>
+    <div class="stat"><b>F2 ✗</b><span>training ran out of GPU memory</span></div>
+    <div class="stat"><b>1 retry</b><span>allowed by the rule written before the run</span></div>
+  </div>
+
+  <h3>1 · The question, and why it comes first</h3>
+  <p>Changing settings now gives small returns (E7 gave +1 on the tasks that don't flip). The adapter slot in our submission is an <b>empty placeholder</b>: its <code>B</code> matrices are zero, so it changes nothing (Chapter 08). Training a LoRA on a model's own successful runs is the most proven lever in published work. But a "does it help?" experiment costs a week of GPU quota. If the plumbing breaks halfway, the week is wasted. So L0 checks the plumbing first, with five pass/fail <b>gates</b>. They were written down and approved <i>before</i> any GPU work:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Gate</th><th>Question</th><th>Pass means</th><th>Status</th></tr>
+    <tr><td><b>F0</b> data</td><td>Is the training data right for us?</td><td>Same tools and chat format as our agent; no overlap with our test tasks; loss only on the model's own words</td><td>✓ passed (8 Nov)</td></tr>
+    <tr><td><b>F1</b> load</td><td>Can a trainable 31B even sit on 4 × L4?</td><td>Model loads; memory recorded</td><td>✓ passed (8 Nov)</td></tr>
+    <tr><td><b>F2</b> train</td><td>Can we take training steps, fast enough?</td><td>20 steps with no out-of-memory; loss finite and falling; only adapter weights change; one pass over all data projected ≤ 9 h</td><td>✗ out of memory → one retry allowed</td></tr>
+    <tr><td><b>F3</b> serve</td><td>Does the harness accept the adapter?</td><td>Right file format and names; vLLM starts; agent finishes one task</td><td>waiting</td></tr>
+    <tr><td><b>F4</b> live</td><td>Does the adapter change anything?</td><td>Outputs shift far more than run-to-run noise</td><td>waiting</td></tr>
+    <tr><td><b>F5</b> speed</td><td>Does it slow the agent?</td><td>≤ 10% slower (we are already near the time limit)</td><td>waiting</td></tr>
+  </table></div>
+  <p>The label matters: <b>L0 is engineering, not an experiment.</b> Nothing in L0 says anything about solving more tasks. That is L1's job.</p>
+
+  <h3>2 · The ingredients</h3>
+  <p><b>The base model we train on.</b> The scorer serves <code>gemma-4-31b-it-qat-w4a16-ct</code>: Gemma 31B squeezed to 4-bit numbers in a format built for fast serving. You can't train that file directly. Google also publishes <code>gemma-4-31b-it-qat-q4_0-unquantized</code>: the <i>same</i> model before squeezing (62.5 GB of 16-bit numbers). "QAT" (quantization-aware training) means Google trained it so it survives the squeeze well. So it is the closest trainable twin of what is served. The hosts' advice matches: train on the unsqueezed weights, and the scorer attaches your adapter to the 4-bit model.</p>
+  <p><b>QLoRA: how 62.5 GB fits.</b> We load that model squeezed to 4-bit on the fly (a format called <b>NF4</b>), which is about 17 GB. It stays frozen. Only the small LoRA matrices are trained, in normal precision. Rough picture: the frozen 4-bit book, plus a thin notebook of corrections we write in.</p>
+
+  <p><b>The data.</b> We need examples of Gemma 31B solving tasks the way our agent works. Our rule is that Claude never writes training data. A public kit (dmitriigluzdov, CC BY 4.0) has <b>103 runs where Gemma 31B itself solved a bug</b>: 55 tasks from 52 repositories, with the same 9 tools and the same 4-bit model. None of those tasks overlap our practice or held-out sets (checked by script). "Gemma's own successes" is called <b>rejection sampling</b>: let the model try many times, keep only the wins, and train on them.</p>
+
+  <p><b>Turn by turn, not run by run.</b> One run is a conversation of ~17 turns. Each turn, the model sees the history (the <i>prompt</i>) and writes a reply (the <i>completion</i>): some thinking plus one tool call. The natural idea is to train on a whole run as one long text. F0 found we can't. In every run, the history saved for turn k+1 is <i>not</i> the same text as turn k's prompt plus reply, because the harness rewrites the previous reply when it adds it to the history (for example, it drops the thinking). If we glued the run together, we would train the model on text it never actually saw. So each turn is its own example:</p>
+<pre>turn 1:  [system + task ................]            → reply 1     (train on reply 1 only)
+turn 2:  [system + task + reply 1' + tool output]  → reply 2     (reply 1' = rewritten reply 1)
+turn 3:  [system + task + ... + tool output .....] → reply 3
+           └──── read, but not trained on ───┘       └─ trained ─┘</pre>
+  <p>The cost of doing it correctly: every turn re-reads the whole history. One pass over the data processes <b>14.4 million tokens</b>, but only <b>0.49 million</b> of them (3.4%) are replies we actually learn from.</p>
+
+  <p><b>Cleaning.</b> Of 1,766 turns we drop 53 and keep <b>1,713</b>:</p>
+  <ul>
+    <li><b>34</b> with a broken tool call (wrong argument format). We don't want to teach mistakes.</li>
+    <li><b>14</b> after the run had already submitted its patch. Pointless calls after the end aren't a habit worth teaching.</li>
+    <li><b>5</b> longer than 16,384 tokens (our length cap).</li>
+    <li>0 that ended abnormally (cut off mid-reply).</li>
+  </ul>
+
+  <p><b>Loss only on the reply.</b> The model predicts every next token, but we only score its predictions for the reply tokens (Chapter 08: masking). We also ask the model for scores (<i>logits</i>) <b>only at the reply positions</b>, with a setting called <code>logits_to_keep</code>. That matters for memory. For each position, the model scores all 262,144 vocabulary tokens. For a 16k-token turn, a score for every position would be 16,384 × 262,144 numbers ≈ 17 GB in 32-bit. That is a whole GPU, just for scores we would throw away.</p>
+
+  <p><b>The settings (written before the run).</b> Rank 16, alpha 8, so the scale is alpha / rank = <b>0.5</b>. This is deliberately gentle: a community run at scale 2.0 made the agent loop and score 0. Adapters go on the attention and MLP projections of the language part only; the checkpoint also contains an image encoder, which we leave alone. Learning rate 1e-4. 20 optimiser steps of 4 turns each, drawn evenly across short and long turns. The 8-bit "paged" Adam optimiser saves memory. Training stops after 3.5 hours no matter what.</p>
+  <p><b>"Loss falling", made concrete:</b> 8 fixed turns are scored before training and again after. Pass means the "after" loss is lower. Deciding this in advance stops us from picking whichever number looks good afterwards.</p>
+
+  <h3>3 · How one model is spread over four GPUs</h3>
+  <p>Each L4 has about 22 GB of usable memory. The 4-bit model is ~17 GB, so it could almost fit on one GPU. But training needs room for more than weights (section 4), so we spread the 60 layers across all four with <code>device_map='balanced'</code>:</p>
+<pre>  GPU 0          GPU 1          GPU 2          GPU 3
+[layers 1-15] → [layers 16-30] → [layers 31-45] → [layers 46-60 + output]
+  3.6 GB          4.0 GB          4.0 GB          5.4 GB      ← measured in F1
+  working ...     idle            idle            idle
+  idle            working ...     idle            idle        (one at a time)</pre>
+  <p>This is the simplest way to split a model, and it has a catch: <b>only one GPU works at any moment</b>. The data walks through them like a single item on an assembly line. That's why we expected F2's time check to fail. Rough maths: training costs about 8 operations per weight per token (2 forward, 4 backward, 2 to redo the forward; see "checkpointing" below). So 31 billion weights × 14.4 million tokens × 8 ≈ 3.6 × 10<sup>18</sup> operations. One L4 manages around 4 × 10<sup>13</sup> per second in practice, giving <b>~25 hours per pass</b>. The gate allows 9. We wrote that prediction down before running. If it holds, the options are training on a fixed subset of turns (the kit author used 240) or <b>FSDP</b>, a more complex setup where all four GPUs work at once. You choose; we don't change the gate quietly.</p>
+
+  <h3>4 · Why training needs much more memory than running</h3>
+  <p>This is the heart of what happened in run 2.</p>
+  <ul>
+    <li><b>Running (inference), no training:</b> data passes through layer 1, then layer 2, and so on. Each layer's working results can be thrown away as soon as the next layer has them. Memory needed: the weights plus <i>one layer's</i> scratch space.</li>
+    <li><b>Training:</b> to learn, the model works backwards from the loss through every layer (<b>backpropagation</b>). Each layer needs the intermediate results it produced on the way forward. So by default <i>every</i> layer's results are kept until the backward pass. That is the <b>activation memory</b>, and it grows with the length of the text.</li>
+    <li><b>Gradient checkpointing</b> is the standard trick. Keep only each layer's <i>input</i> (small), throw the rest away, and recompute it during the backward pass. You pay ~30% more compute to save a lot of memory.</li>
+    <li><b>The attention score table.</b> Inside attention, each of the 32 heads compares every token with every other token: an L × L table per head. A 16k-token turn gives 32 × 16,384 × 16,384 ≈ 8.6 billion numbers per layer. Modern "memory-efficient" attention kernels compute this in small tiles and never store the whole table. If the code falls back to the plain kernel, the whole table is built, and that alone is tens of GB.</li>
+  </ul>
+
+  <div class="widget" id="trmw">
+    <h4>Training memory on the busiest GPU (rough, for intuition)</h4>
+    <label for="tL">Turn length (tokens) <input type="range" id="tL" min="1024" max="16384" step="512" value="8192"> <span id="tLv" class="result">8192</span></label>
+    <label><input type="checkbox" id="tCk" checked> gradient checkpointing working</label>
+    <label><input type="checkbox" id="tFa" checked> memory-efficient attention (no full score table)</label>
+    <label><input type="checkbox" id="tLk" checked> logits only for the reply (<code>logits_to_keep</code>)</label>
+    <div class="bars" id="tBars"></div>
+    <div class="result" id="tOut"></div>
+    <p class="src">Rough model of GPU 3 (15 layers, hidden 5,376, MLP 21,504, 32 heads, vocabulary 262,144; bf16 activations). Measured weights 5.4 GB. Real kernels differ in detail; use it to see which factor dominates, not to predict exact numbers.</p>
+  </div>
+  <p>Try it. With all three boxes ticked, even a 16k turn fits. Untick "checkpointing" and the layers' stored results quickly exceed 22 GB. Untick "efficient attention" and the score table dominates. Untick "logits only" and the 262k-word output scores alone eat a GPU.</p>
+
+  <h3>5 · What actually happened</h3>
+  <div class="log"><div class="d">Run 1 · ~2 minutes · nothing trained</div>
+    <p>Two set-up mistakes, both silent:</p>
+    <ul>
+      <li><b>Wrong model version.</b> Kaggle names a model like <code>owner/model/framework/variation/<b>version</b></code>. We asked for version 1. Only version 2 exists. Kaggle didn't raise an error; it just attached no model. The notebook looked for the files, found none, and stopped.</li>
+      <li><b>Wrong machine.</b> We got 2 small T4 GPUs instead of 4 × L4. The 4 × L4 machine comes with the competition, and the training notebook hadn't attached it.</li>
+    </ul>
+    <p>Fixing the second exposed a third: Kaggle forbids internet on 4 × L4 when the competition is attached. Its full error said so: "Internet cannot be enabled for this competition with the current accelerator." Without internet we couldn't download <code>peft</code>, the LoRA library; the competition's offline bundle (the wheelhouse) doesn't include it, because scoring doesn't need it. The fix was to upload the two missing libraries (peft 0.19.1 and accelerate 1.13.0, 1 MB of public open-source code) as our own <b>private</b> Kaggle dataset, and install from that. We also added a guard: the notebook now stops in seconds unless it has exactly 4 × L4.</p></div>
+  <div class="log"><div class="d">Run 2 · 36 minutes · about 1.2 h of quota · F1 pass, F2 fail</div>
+    <ul>
+      <li><b>Data step:</b> 103 runs → 1,713 clean turns, exactly as computed offline, with 0 overlap with our test tasks.</li>
+      <li><b>F1:</b> the model loaded in 506 s as 4-bit, using <b>3.6 / 4.0 / 4.0 / 5.4 GB</b> on the four GPUs. That leaves ~17 GB free on each. <b>Pass.</b></li>
+      <li><b>Adapter attached:</b> 410 projection matrices, <b>122 million</b> trainable numbers (≈ 245 MB as a file, well under the 3 GiB limit). A check confirmed that nothing except LoRA weights was trainable. (60 layers × 7 projections would be 420. The 10 missing are probably layers without a separate value projection; F3 will confirm when we match names with the served model.)</li>
+      <li><b>The "before" probe worked:</b> the model scored 8 turns with gradients off, so running it is fine.</li>
+      <li><b>Every one of the 80 training turns ran out of memory</b> during forward + backward. The notebook caught each failure and moved on, as designed, so the run kept going. Zero turns trained. The printed "loss 0.0000" on every step means "average of nothing", <i>not</i> a perfect model. That's a reporting flaw we will fix.</li>
+      <li>At the end, the "after" probe ran out of memory too (GPU 3: 20.7 GB in use). The notebook crashed <b>before saving its results file</b>, so we lost which lengths failed and how much memory each used. That is our design mistake: results should be saved after every turn.</li>
+    </ul></div>
+
+  <h3>6 · What we know, and what we don't</h3>
+  <div class="tablewrap"><table>
+    <tr><th>We know</th><th>We don't know yet</th></tr>
+    <tr><td>The model fits, with ~17 GB spare per GPU</td><td>Which turn lengths run out of memory (results lost)</td></tr>
+    <tr><td>Running it without training works</td><td>Whether gradient checkpointing is actually active on this model class (<code>Gemma4ForConditionalGeneration</code>)</td></tr>
+    <tr><td>Training ran out of memory on every turn, long or short</td><td>Whether attention fell back to building the full score table</td></tr>
+    <tr><td>The adapter is attached correctly and only it is trainable</td><td>Speed per token, so whether the 9 h check could pass</td></tr>
+  </table></div>
+  <p>The clue that matters: even short turns failed. With ~17 GB spare, a short turn should fit if checkpointing and efficient attention were both working (try the widget at 2k tokens). So the main suspect is <b>a memory saver that isn't actually on</b>, more than "the model is too big". That's a hypothesis, not a finding. The retry is built to settle it.</p>
+
+  <h3>7 · The retry, and the rule that limits it</h3>
+  <p>The rule written before the run: <i>"F1 or F2 fail on memory/time: one retry with sequences ≤ 12k tokens or rank 8. If it still fails, LoRA on 31B is not feasible on Kaggle for us: stop LoRA and return to harness work."</i> Rank barely changes memory (the adapter is 122M numbers next to 31 billion), so the proposed retry uses the <b>12k cap</b>. It also fixes the notebook's own defects. None of these change a gate:</p>
+  <ol>
+    <li>Save results after every turn, so a crash can't erase the evidence.</li>
+    <li>For every failure, record the turn length and the memory on each GPU.</li>
+    <li>Go shortest-first, so we learn the exact length where memory breaks.</li>
+    <li>Check that gradient checkpointing and memory-efficient attention are really on, and record it.</li>
+  </ol>
+  <p>Cost: about 1–1.5 h of quota, with ~25 h left before the 14 Nov reset. After it, one of three things happens:</p>
+  <div class="flow">
+    <div class="box">Retry</div><span class="arr">→</span>
+    <div class="box hl">Trains, ≤ 9 h per pass<small>build F3–F5</small></div>
+    <div class="box">Trains, too slow<small>you pick: subset or FSDP</small></div>
+    <div class="box">Still out of memory<small>stop LoRA → harness fixes, E8</small></div>
+  </div>
+
+  <h3>8 · Lessons that carry beyond this project</h3>
+  <ul>
+    <li><b>Silent failures are the dangerous ones.</b> Kaggle dropped a bad model name without an error, and our code turned 80 crashes into a calm-looking "loss 0.0000". Check what the platform actually stored, and make "nothing happened" look loud.</li>
+    <li><b>Save evidence as you go.</b> A run that crashes before writing its results costs quota and teaches little.</li>
+    <li><b>Order the work so failures are cheap.</b> The 4 × L4 guard turns a wrong machine from hours into seconds. Shortest-first finds the breaking point quickly.</li>
+    <li><b>Write the stop rule before you are invested.</b> "One retry, then stop" is easy to agree to on day one and hard to invent once you want it to work.</li>
+  </ul>
+
+  <details class="check"><summary>Check yourself: the "before" probe worked but every training turn ran out of memory. How can the same model, on the same text, fit for one and not the other?</summary>
+    <div>The probe ran with gradients off, so each layer's working results were thrown away as soon as the next layer had them: one layer's worth of scratch space at a time. Training keeps results from every layer for the backward pass (or, with checkpointing, keeps layer inputs and recomputes). Same weights, very different scratch memory.</div></details>
+  <details class="check"><summary>Check yourself: why not glue each run into one long training example? It would be faster.</summary>
+    <div>Because the history the model saw at turn k+1 isn't turn k's text plus reply: the harness rewrites earlier replies when it adds them to the history. A glued run would train the model on contexts it never sees when serving. Turn by turn is correct, at the cost of re-reading the history every turn (14.4 M tokens read for 0.49 M learned).</div></details>
+  <details class="check"><summary>Check yourself: every step printed "loss 0.0000". Did the model become perfect?</summary>
+    <div>No. Every turn failed, so each step averaged an empty list, which the code reported as 0. A loss of exactly zero on real text is almost always a bug. The retry reports "turns trained: 0" loudly instead.</div></details>
+  <details class="check"><summary>Check yourself: why did we need a private Kaggle dataset just to install a library?</summary>
+    <div>4 × L4 is only available with the competition attached, and then Kaggle forbids internet. peft isn't in the competition's offline bundle (scoring doesn't need it). So we upload the public peft and accelerate packages as our own private dataset and install them offline, the same way the competition ships its own libraries.</div></details>
+  <details class="check"><summary>Check yourself: why train on the "q4_0-unquantized" model when the scorer serves "w4a16"?</summary>
+    <div>The 4-bit serving file can't be trained directly. The unquantized release is the same quantization-aware-trained model before squeezing, so it is the closest trainable twin. The adapter learns small corrections on top of it, and vLLM applies the same corrections on top of the 4-bit served model. F3 and F4 check that this transfer actually works.</div></details>
+  <details class="check"><summary>Check yourself: why is "one retry, then stop" the right rule, and why change the length cap rather than the rank?</summary>
+    <div>A fixed limit stops us from pouring the whole quota into a direction because we want it to work. Memory is dominated by activations, which grow with text length; the adapter (rank) is ~0.4% of the model's size, so rank 8 would barely change memory. The 12k cap targets what actually grows.</div></details>
+  <details class="check"><summary>Check yourself: if training works but one pass takes 25 h, what are the two options and their trade-offs?</summary>
+    <div>(a) Train on a fixed subset of turns (the kit author used 240): simple, fits in a session, but less data. (b) FSDP + QLoRA, where all four GPUs work at once on different pieces: closer to 4× faster, but more complex to set up and debug. You decide; the gate isn't changed silently.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="l0"> I've got this</label>
+</section>
+
+<!-- ============ 08c HARNESS WINS AND THE SMALL MODEL ============ -->
+<section class="ch" id="small">
+  <div class="eyebrow">Chapter 08c · Changing the model</div>
+  <h2>Harness wins, a surprise, and the small model</h2>
+  <p class="oneline">Between 9 and 14 Nov we finished the big-model agent with <mark>configuration alone</mark>, found that an adapter doing nothing was slowing us down, and moved the training work to the small model, where it actually has something to teach.</p>
+
+  <div class="stats">
+    <div class="stat"><b>16/30</b><span>best 31B agent (E10), config only</span></div>
+    <div class="stat"><b>14%</b><span>speed an empty adapter was costing</span></div>
+    <div class="stat"><b>5/30</b><span>small E4B model, as is</span></div>
+    <div class="stat"><b>−26%</b><span>E4B's error after 20 LoRA steps</span></div>
+  </div>
+
+  <h3>1 · Finishing the big-model agent (31B)</h3>
+  <p>Each row changes one thing and is compared with the row before, on the same 30 practice bugs, with the prediction written down first.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Run</th><th>One change</th><th>Fixed</th><th>Verdict, and why</th></tr>
+    <tr><td>E8</td><td>Remove the 3 "code map" graph tools</td><td>14</td><td><b>Kept.</b> One of them takes a <i>list</i> argument, and a known scorer bug can freeze the whole run on a badly formatted list. Same score, 10% faster, no risk.</td></tr>
+    <tr><td>E9</td><td>A "finish checklist" as an optional <b>skill</b></td><td>-</td><td><b>Not tested:</b> Gemma never opened it (0 of 15 tasks). Optional help gets ignored.</td></tr>
+    <tr><td>E9b</td><td>The same checklist written into the prompt</td><td>13</td><td><b>Rejected.</b> Gemma followed it (checked its patch in 20 of 25 tasks) but fixed nothing more. Obeying a rule is not the same as getting better.</td></tr>
+    <tr><td><b>E10</b></td><td><b>Remove the empty placeholder adapters</b></td><td><b>16</b></td><td><b>Kept, final.</b> The official adapters had all-zero weights, so they changed no answer, but switching on adapter support made writing about <b>14% slower</b>. Faster steps meant fewer runs out of time: +2 bugs, 0 lost.</td></tr>
+    <tr><td>E11</td><td>Drop earlier thinking from the history</td><td>9</td><td><b>Rejected.</b> Without its own earlier reasoning, Gemma repeated tool calls 3× as often, wrote more, and ran out of time (9 timeouts vs 2).</td></tr>
+  </table></div>
+  <div class="project"><b class="tag">The surprise, in one line</b>
+    <p>The biggest late win came from <i>removing</i> something. An adapter slot that "does nothing" was not free: serving any LoRA takes a slower path in vLLM. Measure what you ship, even the parts you think are inert.</p>
+  </div>
+
+  <h3>2 · Why we moved the training work to the small model</h3>
+  <ul>
+    <li><b>31B learning from itself has little to learn.</b> Its error on its own successful runs started at 0.04–0.31: it already "knows" those answers. Training also took 36 hours per pass, and any adapter costs serving speed.</li>
+    <li><b>E4B learning from 31B has a lot to learn.</b> Its error on 31B's runs started at 0.16–0.90. A weaker student copying a stronger teacher is the classic case where fine-tuning helps (this is how published small coding agents were built: SWE-Gym, SWE-smith-style datasets).</li>
+    <li><b>A separate prize.</b> $10,000 goes to the best E2B/E4B agent. The leader there fixes about 7 of 58 public bugs; we estimate plain E4B at about 3.</li>
+  </ul>
+
+  <h3>3 · What the small model does wrong</h3>
+  <p>Plain E4B (S0) fixed 5 of 30. Watching its runs:</p>
+  <ul>
+    <li>It is <b>fast and gives up early</b>: about 75 seconds of its 8 minutes.</li>
+    <li>In <b>11 of 25 failures</b>, its own last test was <b>failing</b> when it submitted.</li>
+    <li>Telling it "don't submit while your test fails" (S0b) changed nothing: it <b>did not follow the instruction at all</b>. The big model obeys rules literally; the small one does not even do that.</li>
+  </ul>
+
+  <h3>4 · Two fixes: teach it, and force it</h3>
+  <div class="flow">
+    <div class="box">31B's 103 solved runs<small>public kit, CC BY 4.0</small></div><span class="arr">→</span>
+    <div class="box">1,444 clean turns<small>same tokenizer and format</small></div><span class="arr">→</span>
+    <div class="box hl">LoRA on E4B (S1)<small>learn to act like 31B</small></div>
+  </div>
+  <ul>
+    <li><b>S1, teach it (LoRA distillation).</b> E4B is shown about 1,400 turns of 31B solving real bugs and learns to predict 31B's reply. The gate run showed: identical tokenizers, formats that agree on all 100 sampled requests, no memory errors, error down 26% in 20 steps, and a full pass in about 7 hours. Full training is running.</li>
+    <li><b>S2, force it (structure).</b> Two agents in a row: a <i>fixer</i> that has no submit tool, then a <i>verifier</i> whose only job is to run the test, repair the fix if it fails, then submit. This is a standard self-repair pattern; the structure enforces what the prompt could not.</li>
+  </ul>
+  <p>Honest priors: small models often cannot fix a bug even when they can see the failing test, and our paper's earlier structural idea did not survive unseen tasks. Both fixes get measured against S0 with predictions written first.</p>
+
+  <h3>5 · A gate that worked as designed</h3>
+  <p>S1's first run stopped itself after 97 seconds. Its format check found that re-rendering the training conversations with the standard template matched what was really served in only 2 of 100 cases, so it refused to train. The fix was simpler and better: the stored token IDs are exactly what Gemma saw, the two models share a byte-identical tokenizer, and the only template difference is in a "thinking off" branch our data never uses. The owner approved that rule change before any training. <b>Gates are there to stop you; when one does, it has paid for itself.</b></p>
+
+  <div class="project"><b class="tag">Update, 15 Nov</b>
+    <p>Both fixes failed their locked tests. S2 solved 3 of 30 and S1 solved 6 of 30. The next chapter explains why, and the one after it shows how the training was rebuilt.</p>
+  </div>
+
+  <details class="check"><summary>Check yourself: why did removing an adapter that "does nothing" make the agent better?</summary>
+    <div>Its weights were zero, so it never changed an answer. But serving with adapter support enabled makes vLLM take a slower path for every token (about 14% slower here). Half our failures were running out of time, so faster writing turned into 2 more fixed bugs.</div></details>
+  <details class="check"><summary>Check yourself: why fine-tune the small model and not the big one?</summary>
+    <div>Fine-tuning helps most when the examples show behaviour the model does not already have. 31B's own runs are things it already does (low starting error). 31B's runs are much better than E4B's behaviour (high starting error), so E4B has something real to learn, and training it takes hours rather than days.</div></details>
+  <details class="check"><summary>Check yourself: S0b told E4B "don't submit while your test fails" and nothing changed. Why might S2 work where that failed?</summary>
+    <div>S0b asked; S2 enforces. In S2 the first agent physically has no submit tool, and the second agent exists only to test and repair. The behaviour is built into the structure rather than requested in text. It can still fail if E4B cannot fix the bug even after seeing the failure.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="small"> I've got this</label>
+</section>
+
+<!-- ============ 08d S2 AND S1 RESULTS ============ -->
+<section class="ch" id="s2s1">
+  <div class="eyebrow">Chapter 08d · Changing the model</div>
+  <h2>What S2 and S1 taught us</h2>
+  <p class="oneline">Forcing the small model to check its work did not help, and teaching it from the big model made it <mark>search like 31B without fixing like 31B</mark>. A careful review then showed where E4B really fails: it finds the right file, then writes the wrong fix.</p>
+
+  <div class="stats">
+    <div class="stat"><b>3/30</b><span>S2: fixer, then verifier (S0: 5)</span></div>
+    <div class="stat"><b>6/30</b><span>S1: LoRA from 31B, net +1 (needed +3)</span></div>
+    <div class="stat"><b>55 → 1,125</b><span>tool errors, S0 vs S1</span></div>
+    <div class="stat"><b>19/30</b><span>E4B's first file read is a right file</span></div>
+  </div>
+
+  <h3>1 · S2: forcing a check before submitting</h3>
+  <p>S2 split the agent into two E4B agents that run one after the other. The <b>fixer</b> could edit but had no submit tool. The <b>verifier</b> then had to run a test, repair the fix if the test failed, and only then submit. Both used the same 8 minutes and 28 calls as S0.</p>
+  <ul>
+    <li><b>Result:</b> 3 of 30 solved, against 5 for plain E4B (S0). It gained no bug and lost two that S0 used to solve quickly. Net −2.</li>
+    <li><b>The structure did run.</b> Both agents acted in all 30 tasks. The verifier ran a test in 20 tasks and edited in 11.</li>
+    <li><b>But the targeted number went the wrong way.</b> Unsolved tasks submitted with the agent's own test still failing rose from 11 to 19. In 7 of those 19, the verifier had tried a repair and failed.</li>
+    <li><b>The fixer relaxed.</b> Knowing a second step existed, it made no edit at all in 8 tasks.</li>
+  </ul>
+  <p>Plain reading: the check happened, but E4B cannot turn "this test fails" into a working fix. Splitting one job in two also cost the quick wins. This matches what our 31B localiser stage (E5) showed earlier: an extra agent only helps if the model can do each part on its own.</p>
+
+  <h3>2 · S1: LoRA distilled from 31B</h3>
+  <p><b>Distillation</b> means training a small model (the <i>student</i>) to copy a bigger one (the <i>teacher</i>). S1 trained an E4B adapter on 1,444 turns from 103 public runs where 31B solved a bug. Both safety gates passed: the adapter loaded in the real harness (F3) and clearly changed the model's answers (F4). Then the locked test on practice30:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Measure</th><th>S0 (plain E4B)</th><th>S1 (with adapter)</th></tr>
+    <tr><td>Bugs solved</td><td class="num">5</td><td class="num">6 (3 gained, 2 lost)</td></tr>
+    <tr><td>Tool errors</td><td class="num">55</td><td class="num">1,125</td></tr>
+    <tr><td>Repeated identical calls</td><td class="num">30</td><td class="num">2,870</td></tr>
+    <tr><td>Tasks ended by a harness limit</td><td class="num">0</td><td class="num">14</td></tr>
+    <tr><td>Mean time per task</td><td class="num">89 s</td><td class="num">281 s (×3.2)</td></tr>
+    <tr><td>Never edited a source file</td><td class="num">1</td><td class="num">12</td></tr>
+    <tr><td>Edited only wrong files</td><td class="num">7</td><td class="num">2</td></tr>
+  </table></div>
+  <p>Net +1 is inside the noise, and the locked bar was +3. At 281 s per task, the hidden set would take about 11.3 hours, too close to the 12-hour limit to submit anyway. <b>S1 was rejected.</b></p>
+  <p>The table shows what the adapter learned. It copied 31B's <i>style</i>: search widely, read a lot. Wrong-file failures fell from 7 to 2. But 16 of 30 tasks used up all 28 calls, and 12 never edited anything. Failures moved from "wrong fix" to "no fix".</p>
+
+  <h3>3 · The two loops after the budget</h3>
+  <p>Why did errors jump from 55 to 1,125? The harness checks its stop rules only when the model answers in <b>plain text</b>. A model that keeps calling tools after its budget is gone is never asked to stop. It runs until the time limit or 500 turns. S1 fell into two loops:</p>
+  <ul>
+    <li><b>Loop A (5 tasks):</b> <code>submit_patch</code> succeeded with an empty patch, and the model sent it again 226 to 469 times. That is 1,781 of all 1,806 submit calls.</li>
+    <li><b>Loop B (3 tasks):</b> the same <code>run_command</code> was repeated 201 to 390 times, each answered "budget exceeded".</li>
+  </ul>
+  <p>The loops cost time, not solves: only 3 of the 14 limit-hit tasks had edited a right file. But they are dangerous on the hidden set, where every wasted minute counts against the 12 hours.</p>
+
+  <h3>4 · Why S1 failed: four set-up mistakes</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Mistake</th><th>What it means</th></tr>
+    <tr><td><b>Wrong projects</b></td><td>The 103 teacher runs came from 52 other repositories. None were fastapi or rich, the projects the hidden set most likely uses.</td></tr>
+    <tr><td><b>Mismatched format</b></td><td>The runs used another team's prompt, 9 tools instead of our 6, and a different temperature. The student learned to answer a conversation it never sees when scored.</td></tr>
+    <tr><td><b>Taught too gently</b></td><td>Rank 16 with alpha 8 gives a scale of 0.5 (Chapter 08e explains scale). One pass over the data, learning rate 1e-4. Google's own recipe is 4× stronger, 3 passes, and twice the learning rate.</td></tr>
+    <tr><td><b>Finishing turns dropped</b></td><td>To save memory, turns longer than 12,288 tokens were removed (279 of 1,766). Long turns come late in a run, which is exactly where the teacher edits and submits. So the student saw lots of searching and little finishing.</td></tr>
+  </table></div>
+
+  <h3>5 · The review: where does E4B really fail?</h3>
+  <p>Before building anything new, we measured where E4B loses bugs (step L1, on a normal CPU, no GPU). One question: <i>can a plain search method find the right file better than E4B does?</i> We compared E4B's first <code>read_file</code> in S0 with three simple methods. <b>grep</b> searches the code for names from the bug report. <b>BM25</b> is a classic search-engine scoring method that ranks files by shared words with the report.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Method (practice30)</th><th>Right file ranked first</th></tr>
+    <tr><td>File named in the bug report</td><td class="num">4 / 30</td></tr>
+    <tr><td>BM25</td><td class="num">5 / 30</td></tr>
+    <tr><td>grep for names from the report</td><td class="num">9 / 30</td></tr>
+    <tr><td>All three combined</td><td class="num">11 / 30</td></tr>
+    <tr><td><b>E4B's own first file read</b></td><td class="num"><b>19 / 30</b></td></tr>
+  </table></div>
+  <p>E4B already beats every plain method. So <b>finding the file is not its main problem.</b> Writing the fix is:</p>
+  <ul>
+    <li>Of the 19 bugs where it opened a right file first, it solved only 4.</li>
+    <li>In 8 more it edited exactly the right files and was still wrong.</li>
+    <li>In about 10 of 12 failures we could check, it changed a different function from the one the real fix changed.</li>
+    <li>In 5 bugs the real fix was 41 to 137 lines long. E4B wrote 1 to 4.</li>
+    <li>In 6 failures its own test passed while the hidden tests failed. Its tests mislead it.</li>
+    <li>33 of its 55 tool errors were edits that failed to apply.</li>
+  </ul>
+  <p>This saved weeks. A file-finding helper could add at most about 2 to 4 bugs. We did the same check for 31B in October (ORACLE: giving it the right files did not help), with the same answer.</p>
+
+  <div class="project"><b class="tag">In our project</b>
+    <p>S0 (plain E4B) stays the small-model pick: 5 of 30 on practice, <b>0.05 on the public leaderboard</b>. S4 (S0 with Google's recommended sampling: temperature 1.0, top_p 0.95, top_k 64) was submitted three times; its mean tied S0's at 0.037, so it was not adopted. The one idea left with a real reason to work was S1 rebuilt properly, in Chapter 08e.</p>
+  </div>
+
+  <details class="check"><summary>Check yourself: S2 made E4B run its test before submitting, yet red submissions rose from 11 to 19. How can enforcing a check make that number worse?</summary>
+    <div>The check only shows the problem; it does not give the skill to fix it. E4B saw the failing test, tried to repair it, failed, and submitted anyway. Meanwhile the fixer, knowing a second step existed, often did less. A structure can force a step to happen. It cannot force the model to be good at that step.</div></details>
+  <details class="check"><summary>Check yourself: S1 cut wrong-file failures from 7 to 2. Why is that not good news?</summary>
+    <div>Because the bugs did not become solved. They moved to "never edited" (1 → 12). The adapter taught 31B's long search habit without 31B's skill at finishing, and with only 28 calls the search used up the budget. Always look at where failures went, not just one count.</div></details>
+  <details class="check"><summary>Check yourself: why do the loops only happen after the budget is spent?</summary>
+    <div>The harness checks its stop rules when the model answers in plain text. While the model keeps calling tools, each call just returns "budget exceeded" or "submitted", and the loop goes on. A well-behaved model writes a short text answer and stops; S1's adapter had not learned that ending.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="s2s1"> I've got this</label>
+</section>
+
+<!-- ============ 08e S1v2 ============ -->
+<section class="ch" id="s1v2">
+  <div class="eyebrow">Chapter 08e · Changing the model</div>
+  <h2>Fine-tuning done properly (S1v2)</h2>
+  <p class="oneline">S1 was a sound idea built wrongly. S1v2 trains on <mark>31B's passing runs on our own projects, in the exact format the scorer sends, with Google's recipe</mark>, and checks that format with numbers before any GPU is rented.</p>
+
+  <div class="stats">
+    <div class="stat"><b>43</b><span>passing 31B runs on 17 practice bugs</span></div>
+    <div class="stat"><b>39/43</b><span>runs pass format gate D1</span></div>
+    <div class="stat"><b>3</b><span>renderer bugs D1 caught</span></div>
+    <div class="stat"><b>~₹141/h</b><span>rented A100 80 GB</span></div>
+  </div>
+
+  <h3>1 · Google's recipe against S1</h3>
+  <p>Google publishes a training guide for Gemma (the <code>gemma-trainer</code> skill and the gemma.ai docs). We compared it with what S1 did:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Setting</th><th>S1 (rejected)</th><th>S1v2 (Google's recipe)</th></tr>
+    <tr><td>Teacher data</td><td>103 public runs from 52 other projects</td><td>43 of our own passing 31B runs (E8, E9b, E10) on fastapi and rich</td></tr>
+    <tr><td>Format</td><td>Another team's prompt, 9 tools, other temperature</td><td>Rebuilt with the harness's own code: official prompt, our 6 tools, our budget; proven by D1</td></tr>
+    <tr><td>Example unit</td><td>One turn at a time (1,444 turns)</td><td>One whole run at a time, all turns trained together</td></tr>
+    <tr><td>Length</td><td>Turns over 12,288 tokens dropped</td><td>Up to 16,384 tokens; finishing turns kept</td></tr>
+    <tr><td>Rank / alpha / scale</td><td>16 / 8 / 0.5</td><td>16 / 32 and 16 / 2 and 1 (two adapters)</td></tr>
+    <tr><td>Learning rate</td><td>1e-4</td><td>2e-4, constant after a short warm-up</td></tr>
+    <tr><td>Passes (epochs)</td><td>1</td><td>3, saving the adapter after each</td></tr>
+    <tr><td>Dropout</td><td>none set</td><td>0.05</td></tr>
+    <tr><td>Hardware</td><td>Kaggle 4 × L4, about 7.5 h</td><td>Rented A100 80 GB, minutes to an hour</td></tr>
+  </table></div>
+  <p>Two terms from the table. A <b>warm-up</b> starts the learning rate small for the first few steps so early updates are not wild. <b>Dropout</b> randomly switches off 5% of the adapter's inputs during training, which makes it harder to memorise.</p>
+  <p>Training on our own practice bugs has one cost: we can no longer test on them. So the real test uses the <b>58 public bugs we have never used</b>, and a script checks that no training bug is among them.</p>
+
+  <h3>2 · Exact format, checked with numbers: gate D1</h3>
+  <p>The model never sees "a conversation". It sees one long token sequence made by the <b>chat template</b> (Chapter 05). If our training text is rendered even slightly differently from what the scorer sends, the student learns to answer a conversation it will never meet. That was half of S1's problem.</p>
+  <p>How do we prove the text is right? vLLM records, for every step of every run, <code>prompt_tokens</code>: how many tokens the model actually received. We rebuild each conversation ourselves, render it with the template, and count. <b>Gate D1:</b> for every step, our count must match the recorded count within 1%. If it does not, we stop and find out why. We never loosen the 1%.</p>
+<pre>for each run, for each step:
+    rebuilt  = render(system prompt + first message + history so far)
+    recorded = prompt_tokens saved by vLLM for that step
+    |len(rebuilt) - recorded|  ≤  1% of recorded ?   → keep, else stop and explain</pre>
+  <p>The first attempts failed, and each failure found a real bug in our renderer:</p>
+  <ol>
+    <li><b>Docstring indentation.</b> The tool descriptions are built from Python docstrings (the text under a function's name). Python 3.13, which we run locally, strips the shared indentation from docstrings; Kaggle's older Python keeps it. Spaces are tokens, so our text was shorter. Fix: copy the descriptions exactly as Kaggle's harness sends them.</li>
+    <li><b>Hidden extras in the system prompt.</b> ADK quietly adds a short identity sentence to the system prompt, and the template must be told that thinking is on (<code>enable_thinking=True</code>). Without both, every prompt was a little off.</li>
+    <li><b>Tool arguments as dicts.</b> vLLM turns the model's tool call into a Python dictionary <i>before</i> templating. We were passing the arguments as a JSON string, which the template renders differently. Fix: pass dicts.</li>
+  </ol>
+  <p><b>Result:</b> 39 of 43 runs pass, 667 trained turns. Passing steps match to within 1 token. Four runs (on three bugs) jump by 15 to 3,600 tokens right after one particular long tool result, and we could not explain why. By the hard-stop rule they were <b>dropped, not forced in</b>. We also ran D1 on S0's own E4B runs: 27 of 30 pass, which shows the same renderer works for the small model.</p>
+
+  <h3>3 · The clean-prefix rule</h3>
+  <p>S1 trained one turn at a time because the harness rewrote earlier replies (Chapter 08b). Now, with thinking kept in the history, the conversation grows <b>append-only</b>: each step is the previous step plus the new reply plus the tool's answer. That lets us train a whole run as one sequence, which is much cheaper.</p>
+  <p>There is one exception. When the model answers <i>without</i> a tool call, the harness strips that turn's thought and adds a nudge ("Please continue"). From that point, the history is no longer append-only. So the rule: <b>train a run only up to its first turn without a tool call</b>. Everything before that point is a <b>clean prefix</b> that matches what the model really saw. If history squeezing (compaction) happens, the run is cut there too.</p>
+
+  <h3>4 · Loss only on the model's own good turns</h3>
+  <p>A training example has two lists of the same length. <code>input_ids</code> holds every token of the sequence. <code>labels</code> says, for each position, which token we want the model to predict there. Where we do not want to teach anything, the label is <code>-100</code>. PyTorch's loss function skips every <code>-100</code> position. That is the whole trick behind a <b>loss mask</b>.</p>
+<pre>tokens:  [system + task ......][thought + call 1][tool result ....][thought + call 2][tool error ...][thought + call 3 → error]
+labels:  -100 -100 -100 ...     ids ids ids ...   -100 -100 ...     ids ids ids ...   -100 -100 ...   -100 -100 ...
+                                 └ learned ┘                         └ learned ┘                      └ context only ┘</pre>
+  <p>In S1v2 the model learns only its own thinking and tool calls. These get <code>-100</code> and are read as context but not learned:</p>
+  <ul>
+    <li>the system prompt, the task message, and every tool result (written by the environment, not the model);</li>
+    <li>turns whose tool call returned an error (a published trick, SWE-Lego, worth about 2 points on an 8B model);</li>
+    <li>turns with no tool call, and anything after the last <code>submit_patch</code>.</li>
+  </ul>
+  <p><b>Why ask for scores only where labels exist.</b> At each position the model scores all 262,144 vocabulary tokens (the <i>logits</i>). For a 16k-token sequence that is 16,384 × 262,144 numbers, about 17 GB in 32-bit, for scores we would mostly throw away. Position <i>p</i> predicts token <i>p</i>+1, so the training script lists only the positions whose next token has a real label and passes them as <code>logits_to_keep</code>. Memory then grows with the number of learned tokens, not the length of the run.</p>
+
+  <h3>5 · How strong, how long</h3>
+  <ul>
+    <li><b>Scale = alpha ÷ rank.</b> LoRA adds a correction <code>B·A</code> to each frozen weight (Chapter 08). Before adding it, the correction is multiplied by alpha ÷ rank. S1 used 8 ÷ 16 = 0.5. Google's recipe is alpha = 2 × rank, so 32 ÷ 16 = 2: the same learned matrices push four times harder.</li>
+    <li><b>Epochs.</b> One epoch is one pass over all training runs. Three passes on a small set is Google's suggestion. More passes risk memorising; the adapter is saved after each pass so all three can be compared later.</li>
+    <li><b>Gradient accumulation.</b> The GPU holds one sequence at a time. We add up the gradients of 4 sequences, then make one update, which behaves like a batch of 4.</li>
+    <li><b>Which checkpoint is tested:</b> the last pass, decided in advance. Every good run is used for training, so there is no spare set to judge over-fitting, and picking by loss afterwards would be peeking.</li>
+    <li><b>Size of the job:</b> about 43 sequences × 3 passes × about 12k tokens ≈ 1.5 million tokens. Minutes to an hour on an A100, against S1's 7.5 hours.</li>
+  </ul>
+
+  <h3>6 · Two strengths, chosen by a loop check</h3>
+  <p>Scale 2 is Google's advice, but on this competition two earlier scale-2 adapters went badly (one looped and scored 0). Both were trained on other projects, so the warning is suggestive, not proof. So we train <b>two</b> adapters in the same session, identical except for strength: <b>S1v2-a</b> (scale 2) and <b>S1v2-b</b> (scale 1).</p>
+  <p>Before the real test, each runs on the same 8 practice bugs. These are training bugs, so solves do not count. We measure only safety: runs ending on a harness limit, mean time, and repeated identical calls. The rule, locked before training:</p>
+  <div class="flow">
+    <div class="box">S1v2-a (scale 2)<small>0 limit endings and time ≤ 1.5 × S0?</small></div><span class="arr">→ no →</span>
+    <div class="box">S1v2-b (scale 1)<small>same rule?</small></div><span class="arr">→ no →</span>
+    <div class="box">Stop<small>S0 stays; write it up</small></div>
+  </div>
+  <p>Only the adapter that passes goes on to the safety gates (F3, F4) and the 58-bug test.</p>
+
+  <h3>7 · Renting a GPU</h3>
+  <p>Our Kaggle GPU quota was used up until 21 Nov, and an 80 GB card lets E4B train in plain 16-bit (bf16) without the 4-bit squeeze. So we rent one A100 80 GB from <b>Jarvislabs</b>, an Indian GPU cloud, at about <b>₹141 per hour</b>. Expected total: about ₹300 to 450 for both adapters, from ₹850 of credit.</p>
+  <ul>
+    <li>Nothing is spent before the design and predictions are approved.</li>
+    <li>Start the job, check the log after about 15 seconds, then every few minutes. Download the adapters and the log.</li>
+    <li>Delete the competition data from the machine, destroy the instance, and confirm with <code>jl list</code> that nothing is still billing.</li>
+    <li>The rules allow private copies of the data for our own use (rule 2.4.a) but not sharing it (2.4.b). A private machine used only by us, wiped afterwards, stays on the right side.</li>
+  </ul>
+
+  <h3>8 · Predictions, locked on 15 Nov</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Check</th><th>Pass means</th></tr>
+    <tr><td>Honest prior</td><td>Net change between −2 and +4 bugs out of 58. Small-data distillation gives +1 to +3 points in published work.</td></tr>
+    <tr><td><b>D1</b> data</td><td>Every kept step matches its recorded prompt length within 1% (passed: 39/43 runs).</td></tr>
+    <tr><td><b>F3 / F4</b> adapter</td><td>It loads and is served; it clearly changes outputs (as in S1).</td></tr>
+    <tr><td><b>P1</b> adopt</td><td>Gains minus losses ≥ +3 on the 58 unused bugs, against plain E4B on the same bugs.</td></tr>
+    <tr><td><b>P2</b> safety</td><td>Mean time ≤ 1.5 × S0; at most 3 tasks ending on a harness limit; tool errors ≤ 2 × S0.</td></tr>
+    <tr><td><b>P3</b> leaderboard</td><td>Mean of at least 3 public scores at least 0.03 above S0's mean.</td></tr>
+  </table></div>
+  <p>Adopt only if P1, P2 and P3 all hold. Otherwise S0 (or S4, if it wins its rotation) stays the pick. A clean negative result with a known reason is still a good result for the write-up.</p>
+
+  <h3>9 · What happened (21 Nov)</h3>
+  <p>Training cost ₹217 and both adapters loaded and changed the model's answers (F3 and F4 passed), so the plumbing worked. Then the loop check on 8 bugs:</p>
+  <div class="tablewrap"><table>
+    <tr><th>8 bugs</th><th>Limit endings (rule: 0)</th><th>Mean time (rule: ≤ 119 s)</th><th>Seconds per step</th><th>Output tokens per step</th></tr>
+    <tr><td>S0 (plain E4B)</td><td class="num">0</td><td class="num">79.5 s</td><td class="num">6.5</td><td class="num">512</td></tr>
+    <tr><td>S1v2-a (scale 2)</td><td class="num">6</td><td class="num">369 s</td><td class="num">14.7</td><td class="num">933</td></tr>
+    <tr><td>S1v2-b (scale 1)</td><td class="num">6</td><td class="num">371 s</td><td class="num">14.3</td><td class="num">941</td></tr>
+  </table></div>
+  <p><b>Both failed the locked rule, so the experiment stopped there.</b> This was not S1's 500-turn loop. Each adapter made about 30 calls, as S0 does, but every step took about twice as long because it wrote about 1.8 times more text, most of it thinking. With 8 minutes per bug, the time ran out before it could finish.</p>
+  <div class="project"><b class="tag">The lesson, in one line</b>
+    <p>Fine-tuning on a bigger model's transcripts did not transfer its skill here. With only 15 bugs of data, the adapter made E4B <b>slower and less reliable</b>. It wrote about three times more per step than 31B itself, so it was not simply copying the teacher. The cause is unknown; too little data is the likeliest.</p>
+  </div>
+  <p><b>An idea we did not test.</b> The thinking text is where the length came from. A next version could put <code>-100</code> on the thinking tokens too, so the student learns only the teacher's <i>actions</i> (which file to read, which edit, when to submit) and keeps its own short thinking. It still has only 15 different bugs to learn from, so we stopped here.</p>
+  <p><b>A mistake caught in time.</b> The 58 "never used" bugs for the final test turned out to hold no fair test at all: 55 fail even with the real fix in this environment, and 3 pass with no fix. All 71 fair bugs were already in our practice and held-out sets. The loop check had already stopped S1v2, so no decision rested on it. The rule we take away: <b>check a new test set against the environment controls before using it.</b></p>
+  <div class="project"><b class="tag">In our project, 21 Nov</b>
+    <p>S1v2 is closed. The same day, two thinking settings on plain E4B also failed: S5 (thinking budget 8,192) and S6 (thinking off) each solved 4 of 30 against S0's 5. E4B barely used the extra room, and thinking off did not make it faster. <b>Plain E4B (S0) is the final small-model pick.</b> Files: <code>training/build_s1v2_data.py</code>, <code>training/s1v2_train.py</code>, design in <code>docs/superpowers/specs/2026-11-15-s1v2-lora-design.md</code>, results in the experiment plan.</p>
+  </div>
+
+  <details class="check"><summary>Check yourself: why is "prompt length matches within 1%" good evidence that the training text is right?</summary>
+    <div>A token count is a fingerprint of the exact text. Missing spaces, an extra sentence, or arguments rendered as a string instead of a dict all change the count. Each of our three bugs showed up first as a count mismatch. It is not perfect proof (two different texts could have the same length), but it catches the mistakes that actually happen, and it is cheap to run on every step.</div></details>
+  <details class="check"><summary>Check yourself: a run has a text-only turn at step 12 out of 20. Which steps are trained, and why?</summary>
+    <div>Only steps before 12. After a text-only turn the harness strips that thought and adds a nudge, so the history stops being a clean extension of what came before. Training past that point would teach the model on a conversation it never actually saw.</div></details>
+  <details class="check"><summary>Check yourself: S1 used alpha 8 and S1v2-a uses alpha 32, both with rank 16. If the learned A and B matrices were identical, how different would the effect be?</summary>
+    <div>Four times larger. The correction is multiplied by alpha ÷ rank: 0.5 for S1, 2 for S1v2-a. That is why two strengths are trained and a loop check picks between them. Too strong a push is how earlier adapters started looping.</div></details>
+  <details class="check"><summary>Check yourself: why mark tool results with -100 instead of deleting them?</summary>
+    <div>The model needs to <i>read</i> them to make sense of its next move, so they stay in the sequence as context. It should not <i>learn to write</i> them, because the environment produces them. <code>-100</code> keeps the text in the input but removes it from the loss.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="s1v2"> I've got this</label>
+</section>
+
+<!-- ============ 09 MEASURE ============ -->
+<section class="ch" id="measure">
+  <div class="eyebrow">Chapter 09 · Changing the model</div>
+  <h2>Measuring honestly</h2>
+  <p class="oneline">With a random agent and few tasks, <mark>most differences you see are noise</mark>. Measuring well means knowing how big a difference has to be before you believe it.</p>
+
+  <ul>
+    <li><b>Every task is pass/fail, and every run is a dice roll.</b> The same agent can solve 12 tasks one run and 15 the next.</li>
+    <li><b>Small sets give wide error bars.</b> 14 solved out of 30 is 47%, but the plausible true rate is roughly 30% to 64%.</li>
+    <li><b>Compare paired.</b> Run both versions on the <i>same</i> tasks and count the flips: tasks only A solved vs tasks only B solved. That's the McNemar test we use in <code>analysis/compare.py</code>.</li>
+    <li><b>Dev set vs held-out set.</b> Tune on one set (practice30), confirm once on another (heldout41). If you tune and confirm on the same tasks, you fool yourself.</li>
+    <li><b>Pre-register.</b> Write down the prediction before the run. It stops you from rewriting the story after seeing the result.</li>
+  </ul>
+
+  <div class="project"><b class="tag">In our project</b>
+    <p>This is where we are already strong: the paper's dev effect (+20 points) <b>did not replicate</b> on the held-out set, and we published that. The public leaderboard is about 58 tasks scored once, and the same zip has scored 0.18 and then 0.01, so we treat it as a sanity check, never as the judge.</p>
+  </div>
+
+  <details class="check"><summary>Check yourself: version B solved 3 more tasks than A on practice30. Ship it?</summary>
+    <div>Not yet. Look at the flips. If B gained 5 tasks and lost 2, that is well within run-to-run noise for 30 tasks. Run <code>compare.py</code>, and if it looks promising, confirm on held-out before believing it.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="measure"> I've got this</label>
+</section>
+
+<!-- ============ 09b LESSONS ============ -->
+<section class="ch" id="lessons">
+  <div class="eyebrow">Chapter 09b · Changing the model</div>
+  <h2>What we learnt from taking part</h2>
+  <p class="oneline">Most of our ideas did not move the score. What carries over is <mark>how to find out, cheaply and honestly, which ideas can</mark>.</p>
+
+  <h3>Eight lessons, each with its evidence</h3>
+  <ol>
+    <li><b>Find the bottleneck before building for it.</b> Giving 31B the right files (ORACLE) did not help, and E4B already opens a right file first in 19 of 30 bugs (L1). In both models the limit was writing the fix, not finding the file. Two cheap measurements saved weeks of building file-finding help.</li>
+    <li><b>Prompt rules change behaviour literally, not outcomes.</b> 31B followed a checklist in 20 of 25 tasks and fixed nothing more (E9b). E4B ignored "don't submit while your test fails" entirely (S0b). A model follows wording; it does not get better at the skill behind it.</li>
+    <li><b>Extra agents only help if the model can do each part.</b> A localiser before the fixer (E5) and a verifier after it (S2) both cost time and solved fewer bugs.</li>
+    <li><b>Small-data distillation did not transfer skill.</b> S1 learned 31B's long search without 31B's skill at finishing, and ran out of calls. S1v2, built properly, made E4B twice as slow per step (writing about 3 times more than 31B itself, so not imitation) and out of time on 6 of 8 bugs.</li>
+    <li><b>Training data must look exactly like the test.</b> Same projects, same prompt, same tools, same history format. Gate D1 turns "looks the same" into a number. It is necessary, not enough: S1v2 matched the format and still failed.</li>
+    <li><b>Decide on repeated measurements.</b> Leaderboard noise is as large as most real improvements (below).</li>
+    <li><b>Check a test set before trusting it.</b> Our 58 "unused" bugs contained no fair test (55 broken, 3 pass without a fix). One lookup against the environment controls would have shown it on day one.</li>
+    <li><b>Some knobs are not levers.</b> Doubling E4B's thinking budget (S5) and turning thinking off (S6) both landed at 4 of 30 against 5: the model did not use the extra room, and a forum result did not reproduce on our harness.</li>
+  </ol>
+
+  <h3>The leaderboard is mostly noise at this level</h3>
+  <p>On 15 Nov, one team is at 0.29 (17 of 58 bugs), 13 at 0.24, and <b>96 teams tie at 0.22</b>. It looks like a secret recipe. Public re-runs say otherwise:</p>
+  <ul>
+    <li>Identical files vary by about 1.6 bugs (one standard deviation) from run to run.</li>
+    <li>The most-run public config <b>averages 0.17</b> (10 of 58) over 10 runs.</li>
+    <li>The most-voted public config scored 0.22 once, then 7, 7, 8, 9, 10, 10 and 10 bugs (mean about 0.15).</li>
+    <li>The only public "0.24" bundle re-ran once with no score (over 12 hours) and once at 0.15.</li>
+  </ul>
+  <p>So the 0.22 tie is mostly lucky draws: many teams submitting similar configs, and the leaderboard keeping each team's best. Our 31B agents (E7 0.18, E8 0.17, E10 0.17 and 0.13) sit at the real average. That is why we now compare set-ups only on the mean of at least 3 of their own scores, submitted alternately, and never on one best score.</p>
+
+  <h3>What this is worth beyond the competition</h3>
+  <p>For an AI engineer role, the score is the least interesting part. These are the habits a team would want, each with a concrete story behind it:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Skill</th><th>The story to tell</th></tr>
+    <tr><td><b>Measuring the bottleneck</b></td><td>Before building a file finder, a CPU-only check showed the small model already finds the file better than grep or BM25. The limit was the fix itself.</td></tr>
+    <tr><td><b>Pre-registration</b></td><td>Every run had its prediction, pass/fail gate and decision rule written and approved first. Gate changes were proposed, never made quietly.</td></tr>
+    <tr><td><b>Honest negatives</b></td><td>The paper's dev result did not replicate on held-out tasks, and we published that. S1 and S2 were rejected by their own rules, with the mechanism traced.</td></tr>
+    <tr><td><b>Reading the system, not guessing</b></td><td>Reading the harness code explained the hidden budget warning, the post-budget loops, and the 14% slowdown from an "empty" adapter.</td></tr>
+    <tr><td><b>Data correctness checks</b></td><td>D1 turned "the training text matches" into a per-step number and caught three silent renderer bugs before money was spent.</td></tr>
+    <tr><td><b>Cost discipline</b></td><td>A GPU quota tracked to the hour, gates that fail in seconds, and a rented A100 for a few hundred rupees only after approval.</td></tr>
+  </table></div>
+
+  <details class="check"><summary>Check yourself: a new config scores 0.22 on its first submission, and your average is 0.17. Should you switch?</summary>
+    <div>Not on one score. One run moves by about 1.6 bugs either way, and the best public config averaged 0.17 over 10 runs despite a 0.22 draw. Submit it at least 3 times, alternating with your current one, and compare the means.</div></details>
+  <details class="check"><summary>Check yourself: which lesson would have saved S1, if we had applied it first?</summary>
+    <div>Lesson 5: training data must look exactly like the test. S1's data came from other projects, another prompt and 9 tools, and dropped the finishing turns. A format check like D1 and a "same projects" rule were the fixes S1v2 adds.</div></details>
+  <label class="gotit"><input type="checkbox" data-done="lessons"> I've got this</label>
+</section>
+
+<!-- ============ 10 MAP ============ -->
+<section class="ch" id="map">
+  <div class="eyebrow">Chapter 10 · Our project</div>
+  <h2>The project map</h2>
+  <p class="oneline">Every chapter above is <mark>one layer of the same system</mark>. Here is where each one lives in our work.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Layer</th><th>Where it lives</th><th>What we can change</th><th>Status</th></tr>
+    <tr><td>Tokens &amp; model (01–02)</td><td><code>agent.yaml</code> → model name</td><td>Pick 31B / 12B / E4B / E2B</td><td>31B (E10, final main-track agent) and E4B (S0, small-model pick, 0.05 public)</td></tr>
+    <tr><td>Sampling (02, 02b)</td><td><code>sampling.yaml</code></td><td>Temperature, thinking budget, max output, <code>include_thoughts</code></td><td>E1, E2 done; include_thoughts:false rejected (E11). On E4B: S4 (Google's sampling) tied S0 on the leaderboard; S5 (thinking 8,192) and S6 (thinking off) each 4/30 vs 5. None adopted</td></tr>
+    <tr><td>Inference (04)</td><td>vLLM on 4 × L4 (fixed)</td><td>Nothing directly; model size changes speed</td><td>Measured ~10 s/step</td></tr>
+    <tr><td>Tools &amp; format (05)</td><td><code>agent.yaml</code> tool list</td><td>Which tools, how simple their arguments are</td><td>E8 (11 Nov): the 3 graph tools removed (freeze risk). Final tool list: 6 basic tools</td></tr>
+    <tr><td>Harness &amp; budgets (06)</td><td><code>eval_config.yaml</code></td><td>Time, tool calls, command timeout</td><td>E7 budget adopted; E10 (no empty adapters) 16/30 is the final 31B agent; E11 (drop old thoughts) rejected</td></tr>
+    <tr><td>Context (07)</td><td><code>prompts/</code>, <code>sub_agents/</code></td><td>Prompts, pipelines, output size</td><td>Paper published. Sub-agent pipelines rejected for E4B too (S2, 3/30)</td></tr>
+    <tr><td>LoRA (08)</td><td><code>adapters/</code>, <code>training/</code></td><td>Train adapters on Gemma's own successes</td><td>31B LoRA closed (36 h per pass, serving cost). S1 (E4B from other projects' runs) rejected: net +1, 3× slower (08d). S1v2 (our own projects, exact format, D1 passed, ₹217 on a rented A100) failed its loop check 21 Nov: 2× slower per step (08e). LoRA track closed</td></tr>
+    <tr><td>Measurement (09)</td><td><code>analysis/</code>, <code>experiments/</code></td><td>Dev/held-out sets, tests</td><td>Strong</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ 11 ROADMAP ============ -->
+<section class="ch" id="road">
+  <div class="eyebrow">Chapter 11 · Our project</div>
+  <h2>Roadmap to December</h2>
+  <p class="oneline">Learn each layer by <mark>doing one real experiment on it</mark>, and publish what we find.</p>
+  <div class="road">
+    <div class="step"><span class="pill done">done</span><div><b>Paper: context engineering</b><br>"Asking vs. Adding a Stage", submitted 31 Oct with a public repo and notebook.</div></div>
+    <div class="step"><span class="pill done">done</span><div><b>Foundations</b> (this guide, Part 1–2)<br>Plus a real trace walked turn by turn (06c) and a research sweep of papers and competitors (log, 4 Nov).</div></div>
+    <div class="step"><span class="pill done">done</span><div><b>E7: the budget</b><br>8 min / 28 calls / 240 s. 15/30 solved (usual 11–13), failed-without-editing down from 9–12 to 5, leaderboard 0.18. Adopted 8 Nov by the rule written in advance. Taught Chapter 06 for real.</div></div>
+    <div class="step"><span class="pill done">done</span><div><b>L0 and the 31B agent</b><br>LoRA on 31B trains and works but is not worth it (36 h per pass, serving cost). Harness work finished the 31B agent: E8 (drop graph tools), E10 (drop empty adapters, 16/30). E9b and E11 rejected. Chapters 08b and 08c.</div></div>
+    <div class="step"><span class="pill done">done</span><div><b>The small model, first round (9–15 Nov)</b><br>S0 plain E4B 5/30 (0.05 public). S0b (prompt rule) ignored, S2 (verifier) 3/30, S1 (LoRA from other projects) 6/30 but 3× slower: all rejected. Review: E4B finds the file, then writes the wrong fix. Chapter 08d.</div></div>
+    <div class="step"><span class="pill done">done</span><div><b>S1v2 training (15 Nov)</b><br>Data rebuilt in the exact scorer format (gate D1 passed). Two adapters (scale 2 and 1) trained on a rented Jarvislabs A100 for ₹217. Chapter 08e.</div></div>
+    <div class="step"><span class="pill done">done</span><div><b>Kaggle tests (21 Nov)</b><br>Both S1v2 adapters failed the loop check (6 of 8 bugs out of time). S5 and S6 (thinking settings) each solved 4 of 30 against S0's 5. Nothing adopted; the small-model track is closed with S0 as the pick.</div></div>
+    <div class="step"><span class="pill done">done</span><div><b>Leaderboard submissions</b><br>Used as repeated measurements: S0 and S4 three runs each, both averaging 0.037, so S4 was not adopted. No further candidates to submit.</div></div>
+    <div class="step"><span class="pill next">by 2 Dec</span><div><b>Choose final submissions</b><br>Pick 1: E10 (31B). Pick 2: the E4B set-up with the best average. The owner must select it by hand on Kaggle: the $10K small-model prize only counts an E4B entry that is one of the two final picks.</div></div>
+    <div class="step"><span class="pill later">after 2 Dec</span><div><b>Write-up and publish</b><br>Competition rules allow public code only on Kaggle before then. Then: GitHub release, Kaggle write-up, a Medium deep dive and a LinkedIn post. Plans in <code>docs/writeup-outline.md</code> and <code>docs/publishing-plan.md</code>.</div></div>
+  </div>
+</section>
+
+<!-- ============ 12 LOG ============ -->
+<section class="ch" id="log">
+  <div class="eyebrow">Chapter 12 · Our project</div>
+  <h2>Learning log</h2>
+  <p class="oneline">What we learned, when, and from which result. Newest first.</p>
+  <div class="log"><div class="d">21 Nov 2026 · S1v2, S5 and S6 results: the small-model track closes</div>
+    <p><b>A properly built adapter can still teach the wrong thing.</b> Both S1v2 adapters loaded and changed the model, then failed the loop check: 6 of 8 bugs ended on a limit, mean 369–371 s against a 119 s limit. Each step took about 2.2 times as long because the student copied 31B's long thinking (about 1.8 times more output per step). Distillation transfers style and length, not skill. Two thinking settings on plain E4B also failed: S5 (budget 8,192) and S6 (thinking off) each solved 4 of 30 against S0's 5; E4B barely used the extra room. We also caught our own mistake: the 58 "unused" test bugs held no fair task (55 broken, 3 pass without a fix), so test sets must be filtered by the environment controls first. Finals: E10 (31B) and S0 (E4B), selected by hand by 2 Dec. Chapters 08e and 09b.</p></div>
+  <div class="log"><div class="d">15 Nov 2026 · S1 result, the review, and S1v2</div>
+    <p><b>Measure where the model fails, then make the training data identical to the test.</b> S1 solved 6 of 30 (net +1, needed +3), was 3.2× slower, and its tool errors went from 55 to 1,125: after the budget ran out it looped on empty submits and repeated commands, because the harness only checks its stop rules on a plain-text answer. It had learned 31B's search habit, not its finishing skill. The causes were in the set-up: other projects, another prompt and tool list, a gentle scale of 0.5, and long finishing turns dropped. A CPU review then showed E4B's first file read is right in 19 of 30 bugs, better than grep or BM25 (at most 11), so writing the fix is the limit. The leaderboard's 0.22 tie turned out to be mostly lucky draws (the most-run public config averages 0.17). S4, Google's sampling on E4B, was submitted. S1v2 was designed with Google's recipe and locked predictions; gate D1 (rendered prompt length within 1% of the recorded <code>prompt_tokens</code>) caught three renderer bugs, and both adapters are training on a rented A100. Chapters 08d, 08e and 09b.</p></div>
+  <div class="log"><div class="d">14 Nov 2026 · S2 result</div>
+    <p><b>A structure can force a step, not a skill.</b> S2 gave E4B a fixer without a submit tool and a verifier that had to test and repair. It solved 3 of 30 (S0: 5). The verifier ran tests, but red submissions rose from 11 to 19, and the fixer often stopped editing because a second step existed. E4B can see a failing test and still not fix it. Chapter 08d.</p></div>
+  <div class="log"><div class="d">9–14 Nov 2026 · harness wins, and the turn to the small model</div>
+    <p><b>Subtraction can be the win, and small models need structure or training, not instructions.</b> Removing the graph tools (E8) cost nothing and closed a scorer freeze risk. Removing the empty placeholder adapters (E10) gave the best 31B result, 16/30, because serving any adapter was costing 14% speed. Two ideas made things worse or nothing: a checklist (followed, no gain) and dropping old thoughts (Gemma forgot its own reasoning). LoRA on 31B was closed with evidence. The small E4B model quits early and ignores added rules, so we moved the training to it: LoRA distillation from 31B (all gates passed) and a built-in verify step. The leaderboard taught us humility: the same E10 zip scored 0.17 and 0.13. Chapter 08c.</p></div>
+  <div class="log"><div class="d">8 Nov 2026 · later · L0 runs 1 and 2</div>
+    <p><b>Training is a memory problem, and silent failures are the worst kind.</b> Run 1 trained nothing: we asked Kaggle for a model version that doesn't exist (it dropped it without an error), and without the competition attached we got the wrong GPUs. Attaching the competition meant no internet, so we shipped the LoRA library as a private dataset. Run 2 loaded the 31B model in 4-bit (3.6–5.4 GB per GPU, F1 passed) and could run it, but every training turn ran out of memory. Training keeps every layer's intermediate results for the backward pass; running throws them away. Our notebook caught the failures quietly, printed "loss 0.0000", and crashed before saving its evidence. Lessons: save as you go, make "nothing happened" loud, check what the platform actually stored. The pre-written rule allows one retry (≤ 12k tokens) and then says stop. Chapter 08b explains it all.</p></div>
+  <div class="log"><div class="d">8 Nov 2026 · E7 result, and the turn to LoRA</div>
+    <p><b>Reading a result by the rules.</b> E7 solved 15/30, against 11–13 for our old setup. Failed tasks that never edited fell from 9–12 to 5, so prediction P1 held. But on the tasks that behave the same every run, it gained only one and lost none, so prediction P2 (net +3) failed. Most of the visible jump came from "flaky" tasks that flip between runs anyway. The rule written on 4 Nov said "P1 holds and nothing got worse means adopt", so E7 is our new base. The leaderboard said 0.18, which points the same way but is inside the noise. Two warnings came out of it: our agent takes 271 s per task (the community measured 144 s), so a full hidden run is projected at 10.9 h against our 10 h safety line; and 5 failures edited something but never produced a usable patch. <b>Big picture:</b> settings changes now give small returns. The adapter slot we ship is an empty placeholder, and fine-tuning on a model's own successful runs is the most proven lever in published work. So the next step is L0: prove we can train and serve a LoRA at all before asking whether it helps.</p></div>
+  <div class="log"><div class="d">4 Nov 2026 · E7 launched</div>
+    <p><b>Running an experiment properly.</b> E7 changes only the budget block (8 min / 28 calls / 240 s). Before anything ran we wrote down two predictions: failed tasks that never edit drop from 9–12 per run to 6 or fewer, and at least 3 more tasks gained than lost. We also wrote down what would prove it wrong. The 30 practice tasks are split into two halves with a fixed seed. We may not look at half A's results until half B is done (<b>no peeking</b>), because looking early tempts you to change the plan to fit the data. Tests came first for every new piece of code. The leaderboard zip was submitted on 4 Nov. Only 0.21 or more would count as a clear signal, because one leaderboard score wobbles by about ±0.09.</p></div>
+  <div class="log"><div class="d">4 Nov 2026 · research sweep</div>
+    <p><b>What papers and competitors say.</b> Papers: more steps help only up to a point (SWE-Lego); agents need to <i>know</i> their remaining budget (Budget Tracker); "analysis paralysis", reasoning instead of acting, lowers solve rates (The Danger of Overthinking), and that is our biggest failure. Competitors: entries with identical 8-minute configs score 0.05–0.20, and only model size separates them (31B ≫ E4B). A community kit measured 31B at <b>144 s per task</b> with this budget, so the 12-hour limit is not a risk. The same kit publishes 1,670 solved runs for LoRA training, but its own short LoRA test solved <i>fewer</i> tasks. Our own finding: the harness's budget warning only appears in the last 10 calls (Chapter 06b), which explains <i>why</i> the call cap could matter. Lesson: check a crowd recipe against the code and your own data before copying it.</p></div>
+  <div class="log"><div class="d">2 Nov 2026 · trace walkthrough</div>
+    <p><b>What our own runs say.</b> Walked through two E2 traces and measured all 30 tasks (Chapter 06c). Gemma 31B writes about 31 tokens/s and 85% of step time is writing. Compaction fired in 22 of 30 tasks, and 15 of those repeated an identical earlier call afterwards. 11 of 17 failures never edited a source file. From the model card: Gemma expects old thoughts to be dropped from the history and recommends temperature 1.0; we keep thoughts and use 0.2. New untested levers: <code>include_thoughts: false</code>, temperature 1.0.</p></div>
+  <div class="log"><div class="d">2 Nov 2026 · later</div>
+    <p><b>Why so many teams sit at 0.24.</b> A public notebook ("Gemma 4 Baseline | LB 0.24", built on a public 0.22 notebook) uses the same 31B model as us but a very different budget: <b>8 minutes and 28 tool calls per task</b>, 240 s per command, versus our 4.5 minutes and 100 calls. Its author reports that a lower-budget version scored 0.13, close to our 0.12. Its prompt is a strict "call plan" (read by call 8, edit by call 12). Lesson: the harness budget (Chapter 06) may matter more than anything we tried in the prompt. These are single noisy leaderboard runs, so we will measure it ourselves.</p></div>
+  <div class="log"><div class="d">2 Nov 2026</div>
+    <p><b>Starting the main competition.</b> Leaderboard: top 0.29, many teams at 0.22–0.24, us at 0.12 (two early submissions, 31B). From the forum: the same zip can score very differently (scorer noise and server stalls); compaction drops tool calls; nobody has a clear LoRA win yet; smaller Gemma variants are now allowed and faster. From our own runs: the model finds the file early but runs out of time. Next lesson: a real trace, turn by turn.</p></div>
+  <div class="log"><div class="d">31 Oct 2026</div>
+    <p><b>Paper submitted.</b> Prompt rules give literal compliance. A planning stage changed behaviour on dev tasks, but the effect did not replicate on held-out tasks, and nothing moved the number of solved tasks. Lesson: pre-register, use a held-out set, publish the losses.</p></div>
+</section>
+
+<!-- ============ 13 GLOSSARY ============ -->
+<section class="ch" id="glossary">
+  <div class="eyebrow">Chapter 13</div>
+  <h2>Glossary</h2>
+  <dl class="gloss">
+    <dt>Token</dt><dd>A small piece of text with an ID number; the unit models read, write, and are measured in.</dd>
+    <dt>Context window</dt><dd>The maximum number of tokens the model can see at once (32,768 here), input and output together.</dd>
+    <dt>Weights / parameters</dt><dd>The numbers inside the model, set during training. "31B" = 31 billion of them.</dd>
+    <dt>Logits</dt><dd>The raw score for every possible next token, before softmax turns them into probabilities.</dd>
+    <dt>Temperature</dt><dd>Controls randomness when picking the next token. Low = predictable, high = varied.</dd>
+    <dt>Attention</dt><dd>The mechanism that lets each token pull information from earlier tokens.</dd>
+    <dt>Loss</dt><dd>How surprised the model was by the correct answer. Training pushes it down.</dd>
+    <dt>Gradient descent</dt><dd>Repeatedly nudging each weight in the direction that lowers the loss.</dd>
+    <dt>Epoch</dt><dd>One pass over the training data.</dd>
+    <dt>Overfitting</dt><dd>Memorising training examples instead of learning the general pattern.</dd>
+    <dt>SFT</dt><dd>Supervised fine-tuning: training on examples of the desired output.</dd>
+    <dt>Quantization</dt><dd>Storing weights in fewer bits (e.g. 4) to save memory and time.</dd>
+    <dt>QAT</dt><dd>Quantization-aware training: training the model so it stays accurate after quantization.</dd>
+    <dt>KV cache</dt><dd>Stored attention data for earlier tokens, so they are not recomputed on every step.</dd>
+    <dt>Prefix caching</dt><dd>Reusing the KV cache for the shared beginning of repeated requests.</dd>
+    <dt>vLLM</dt><dd>The inference server that runs Gemma on the GPUs.</dd>
+    <dt>Tensor parallelism</dt><dd>Splitting each layer across several GPUs.</dd>
+    <dt>Chat template</dt><dd>The format that turns a role-based conversation into one token sequence.</dd>
+    <dt>Tool parser</dt><dd>Code that extracts tool calls (name + arguments) from the model's text.</dd>
+    <dt>QLoRA / NF4</dt><dd>Training a LoRA while the frozen base model sits in 4-bit numbers (NF4 is the 4-bit format). This is how a 31B model fits on 4 × 22 GB GPUs.</dd>
+    <dt>QAT</dt><dd>Quantization-aware training: the model was trained knowing it would be squeezed to 4-bit, so it loses little when squeezed.</dd>
+    <dt>Activation memory</dt><dd>The intermediate results each layer produces on the way forward. Training keeps them for the backward pass; that is why training needs far more memory than running.</dd>
+    <dt>Gradient checkpointing</dt><dd>Keep only each layer's input and recompute the rest during the backward pass. Trades ~30% more compute for much less memory.</dd>
+    <dt>Backpropagation</dt><dd>Working backwards from the loss through every layer to find how each trainable weight should change.</dd>
+    <dt>OOM</dt><dd>Out of memory: the GPU had no room for the next allocation, so the step fails.</dd>
+    <dt>Logits / logits_to_keep</dt><dd>Logits are the model's raw scores for every vocabulary token at a position. <code>logits_to_keep</code> computes them only for the last N positions, saving gigabytes.</dd>
+    <dt>device_map (balanced)</dt><dd>Splitting a model's layers across GPUs. Simple, but only one GPU works at a time.</dd>
+    <dt>FSDP</dt><dd>Fully sharded data parallel: every GPU holds a slice of the model and all of them work at once. Faster, more complex.</dd>
+    <dt>PEFT</dt><dd>Hugging Face's library for adapters like LoRA. Also the name of the file format the harness expects.</dd>
+    <dt>Rejection sampling</dt><dd>Let the model try many times, keep only the successes, and train on them.</dd>
+    <dt>Gate</dt><dd>A pass/fail check written down before a run, so the result can't be reinterpreted afterwards.</dd>
+    <dt>Wheel / wheelhouse</dt><dd>A wheel is a packaged Python library file; a wheelhouse is a folder of them, used to install without internet.</dd>
+    <dt>Harness</dt><dd>The program that runs the agent loop, tools, budgets, and grading (swegemma here).</dd>
+    <dt>ADK</dt><dd>Google's Agent Development Kit, the agent framework under swegemma.</dd>
+    <dt>Compaction</dt><dd>Summarising old conversation turns when the context gets full.</dd>
+    <dt>Sub-agent</dt><dd>A helper agent with its own fresh context, called by the main agent.</dd>
+    <dt>Patch</dt><dd>The <code>git diff</code> of the agent's changes; what gets graded.</dd>
+    <dt>FAIL_TO_PASS</dt><dd>Hidden tests that must go from failing to passing for the task to count.</dd>
+    <dt>Sliding-window attention</dt><dd>A layer that only attends to the last N tokens (1,024 on Gemma 4 31B). Cheap; handles local detail.</dd>
+    <dt>Global attention</dt><dd>A layer that attends to the whole context. Carries long-range recall.</dd>
+    <dt>PLE</dt><dd>Per-Layer Embeddings: the per-layer lookup tables that make E2B/E4B "effective" sizes smaller than their totals.</dd>
+    <dt>Mixture-of-Experts</dt><dd>A model that only runs a few of its many sub-networks per token (Gemma 4 26B A4B; not allowed here).</dd>
+    <dt>Thinking tokens</dt><dd>Reasoning the model writes between <code>&lt;|channel&gt;thought</code> and <code>&lt;channel|&gt;</code> before its answer.</dd>
+    <dt>include_thoughts</dt><dd>Harness setting: whether past thinking stays in the conversation history.</dd>
+    <dt>Nudge</dt><dd>A "please continue" message the harness sends when a turn ends without a tool call.</dd>
+    <dt>SWE-bench</dt><dd>The benchmark of real GitHub issues graded by hidden tests that this competition copies.</dd>
+    <dt>Scaffold</dt><dd>The agent design around a model: tools, loop, prompts, stages.</dd>
+    <dt>Agentless</dt><dd>A fixed localise → repair → validate pipeline, without a free-running agent loop.</dd>
+    <dt>Distillation</dt><dd>Training a smaller model on a larger model's outputs.</dd>
+    <dt>LoRA</dt><dd>Low-Rank Adaptation: training two small matrices per weight matrix instead of the whole model.</dd>
+    <dt>Rank (r)</dt><dd>The width of LoRA's small matrices; its capacity.</dd>
+    <dt>Adapter</dt><dd>The trained LoRA weights, a small file attached to the base model at run time.</dd>
+    <dt>Rejection sampling</dt><dd>Generate many attempts, keep only the successful ones as training data.</dd>
+    <dt>Loss masking</dt><dd>Only counting loss on the model's own tokens, not on prompts or tool outputs.</dd>
+    <dt>Held-out set</dt><dd>Tasks never used for tuning, kept to confirm a result once.</dd>
+    <dt>McNemar test</dt><dd>A statistical test for paired pass/fail results, based on the flips.</dd>
+    <dt>Teacher / student</dt><dd>In distillation, the stronger model whose runs are copied (31B) and the smaller model being trained (E4B).</dd>
+    <dt>Labels and -100</dt><dd>The list saying which token the model should predict at each position. A label of <code>-100</code> tells the loss to skip that position: it stays as context but is not learned.</dd>
+    <dt>Loss mask</dt><dd>The set of positions marked <code>-100</code>. In S1v2: everything except the model's own good turns.</dd>
+    <dt>Alpha / scale</dt><dd>LoRA multiplies its correction by alpha ÷ rank before adding it. Rank 16 with alpha 32 gives scale 2; with alpha 8, scale 0.5.</dd>
+    <dt>Warm-up</dt><dd>A few first training steps with a small learning rate, so early updates are gentle.</dd>
+    <dt>Dropout</dt><dd>Randomly switching off a small share of inputs during training, to make memorising harder.</dd>
+    <dt>Gradient accumulation</dt><dd>Adding up the gradients of several examples before one update, to act like a bigger batch on a GPU that holds one at a time.</dd>
+    <dt>Checkpoint</dt><dd>A saved copy of the adapter at a point in training (in S1v2, after each pass).</dd>
+    <dt>D1</dt><dd>S1v2's data gate: for every step, the rendered training prompt must have the same number of tokens as vLLM recorded (<code>prompt_tokens</code>), within 1%.</dd>
+    <dt>prompt_tokens</dt><dd>The number of tokens the model actually received on a step, saved in the run's trace.</dd>
+    <dt>Append-only history</dt><dd>A conversation where each step is the previous one plus new text, with nothing rewritten. Needed to train a whole run as one sequence.</dd>
+    <dt>Clean prefix</dt><dd>The part of a run up to its first turn without a tool call. After that turn the harness rewrites the history, so S1v2 trains only on the clean prefix.</dd>
+    <dt>Loop check</dt><dd>A short safety run on 8 known bugs that counts runaway endings and time, used to choose between the two S1v2 adapters.</dd>
+    <dt>BM25</dt><dd>A classic search-engine scoring method that ranks documents by the words they share with a query.</dd>
+    <dt>Bottleneck</dt><dd>The step that limits the whole result. For E4B it is writing the fix, not finding the file.</dd>
+    <dt>Pre-registration</dt><dd>Writing predictions and pass/fail rules down before a run, so the result cannot be reinterpreted afterwards.</dd>
+    <dt>DPO</dt><dd>Direct Preference Optimization: training on pairs of a better and a worse answer to the same task. A possible step after SFT, only if S1v2 shows promise.</dd>
+    <dt>bf16</dt><dd>A 16-bit number format used for training on modern GPUs. On an 80 GB A100, E4B trains in bf16 without the 4-bit squeeze.</dd>
+    <dt>Jarvislabs</dt><dd>An Indian GPU cloud where we rent an A100 80 GB by the hour (about ₹141/h) for S1v2 training.</dd>
+  </dl>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+  // ---- progress ticks (per-viewer convenience) ----
+  var KEY='t2a-done';
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+  function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+  var state=load();
+  function paint(){
+    document.querySelectorAll('nav.rail a[data-ch]').forEach(function(a){a.classList.toggle('done',!!state[a.dataset.ch])});
+  }
+  document.querySelectorAll('input[data-done]').forEach(function(cb){
+    cb.checked=!!state[cb.dataset.done];
+    cb.addEventListener('change',function(){state[cb.dataset.done]=cb.checked;save(state);paint();});
+  });
+  paint();
+
+  // ---- sampling playground ----
+  var cands=[[' rich/table.py',3.2],[' table.py',2.4],[' __init__.py',1.1],[' tests/',0.6],[' console.py',0.2],[' README',-0.8]];
+  var temp=document.getElementById('temp'),tv=document.getElementById('tempv'),bars=document.getElementById('tbars');
+  function probs(T){var ex=cands.map(function(c){return Math.exp(c[1]/T)});var s=ex.reduce(function(a,b){return a+b},0);return ex.map(function(e){return e/s});}
+  function drawBars(pick){
+    var T=+temp.value,p=probs(T);tv.textContent=T.toFixed(2);
+    bars.innerHTML=cands.map(function(c,i){return '<div class="bar'+(pick===i?' pick':'')+'"><span>'+c[0].replace(/</g,'&lt;')+'</span><span class="track"><span class="fill" style="display:block;width:'+(p[i]*100).toFixed(1)+'%"></span></span><span>'+(p[i]*100).toFixed(1)+'%</span></div>'}).join('');
+  }
+  temp.addEventListener('input',function(){drawBars()});
+  document.getElementById('sampleBtn').addEventListener('click',function(){
+    var p=probs(+temp.value),out=[],counts={};
+    for(var k=0;k<20;k++){var r=Math.random(),acc=0,i=0;for(;i<p.length;i++){acc+=p[i];if(r<acc)break}i=Math.min(i,p.length-1);out.push(cands[i][0].trim());counts[i]=(counts[i]||0)+1}
+    var distinct=Object.keys(counts).length;
+    document.getElementById('sampleOut').textContent=out.join(' · ')+'   →  '+distinct+' different answers in 20 draws';
+  });
+  drawBars();
+
+  // ---- memory calculator ----
+  var mM=document.getElementById('mModel'),mB=document.getElementById('mBits'),mo=document.getElementById('memOut');
+  function mem(){
+    var b=+mM.value*1e9*(+mB.value)/8/1e9;
+    var left=96-b;
+    mo.innerHTML='Weights ≈ <b>'+b.toFixed(1)+' GB</b> &nbsp;·&nbsp; of 96 GB on 4 × L4 &nbsp;·&nbsp; '+(left>0?'≈ '+left.toFixed(0)+' GB left for KV cache and overhead':'<b>does not fit</b>');
+  }
+  mM.addEventListener('change',mem);mB.addEventListener('change',mem);mem();
+
+  // ---- LoRA calculator ----
+  var lD=document.getElementById('lD'),lR=document.getElementById('lR'),lRv=document.getElementById('lRv'),lo=document.getElementById('lorOut');
+  function fmt(n){return n>=1e6?(n/1e6).toFixed(2)+' M':n>=1e3?(n/1e3).toFixed(1)+' K':String(n)}
+  function lora(){
+    var d=Math.max(256,Math.min(16384,+lD.value||4096)),r=+lR.value;lRv.textContent=r;
+    var full=d*d,ad=2*d*r;
+    lo.innerHTML='Full matrix: <b>'+fmt(full)+'</b> numbers &nbsp;·&nbsp; LoRA A+B: <b>'+fmt(ad)+'</b> &nbsp;·&nbsp; trained share: <b>'+(100*ad/full).toFixed(2)+'%</b>';
+  }
+  lD.addEventListener('input',lora);lR.addEventListener('input',lora);lora();
+
+  // ---- training memory (GPU 3, rough) ----
+  var tL=document.getElementById('tL'),tLv=document.getElementById('tLv'),tCk=document.getElementById('tCk'),
+      tFa=document.getElementById('tFa'),tLk=document.getElementById('tLk'),tB=document.getElementById('tBars'),tO=document.getElementById('tOut');
+  function trm(){
+    var L=+tL.value,G=1e9,cap=22,layers=15;tLv.textContent=L;
+    var per=L*(21504*3+8192*3+5376*4)*2/G;              // one layer's stored results (MLP + projections + norms)
+    var sc=tFa.checked?0:32*L*L*6/G;                      // full score table: bf16 scores + fp32 softmax
+    var act=tCk.checked?(layers*L*5376*2/G+per+sc):layers*(per+sc);
+    var lg=(tLk.checked?400:L)*262144*4*2/G;              // fp32 logits + their gradient
+    var parts=[['weights',5.4],['adapter+Adam',0.3],['activations',act],['logits',lg]];
+    var tot=parts.reduce(function(a,p){return a+p[1]},0);
+    tB.innerHTML=parts.map(function(p){var w=Math.min(100,p[1]/cap*100);
+      return '<div class="bar"><span>'+p[0]+'</span><span class="track"><span class="fill" style="display:block;width:'+w.toFixed(1)+'%"></span></span><span>'+p[1].toFixed(1)+'</span></div>'}).join('');
+    tO.innerHTML='Total ≈ <b>'+tot.toFixed(1)+' GB</b> of ~22 GB → '+(tot<=cap?'<b>fits</b>':'<b>out of memory</b>');
+  }
+  [tL,tCk,tFa,tLk].forEach(function(e){e.addEventListener('input',trm);e.addEventListener('change',trm)});trm();
+})();
+</script>

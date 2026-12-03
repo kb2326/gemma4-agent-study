@@ -1,0 +1,6 @@
+# S1v2 training on the rented GPU. peft and accelerate match the wheels S1 trained with on Kaggle
+# (karthickbalaje/gemma4-train-wheels); transformers matches the version that rendered and checked the data (D1).
+transformers==5.20.2
+peft==0.19.1
+accelerate==1.13.0
+safetensors
