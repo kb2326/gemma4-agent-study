@@ -6,7 +6,7 @@ cheaply? I tested that for five weeks, with every pass/fail rule written down be
 This is my entry to Google's Kaggle [Gemma 4 Developer Agent Competition](https://www.kaggle.com/competitions/gemma-4-developer-agent)
 (Sept-Dec 2026, 7,238 teams).
 
-- **Article (plain-language story):** *Engineering an AI coding agent under pre-registered tests* — [Medium link to add]
+- **Article (plain-language story):** [*Engineering an AI coding agent under pre-registered tests*](https://medium.com/@karthickbalaje01/engineering-an-ai-coding-agent-under-pre-registered-tests-57d692027cc4) (Medium)
 - **Paper (research track):** *Asking vs. Adding a Stage* — [kb2326/gemma4-ask-or-enforce](https://github.com/kb2326/gemma4-ask-or-enforce)
 
 ## The task in one paragraph
@@ -111,13 +111,6 @@ numbers. `python tools/check_public.py` verifies this.
 **Data credit:** one adapter used the public
 [serving and LoRA verification kit](https://www.kaggle.com/datasets/dmitriigluzdov/gemma-4-serving-and-lora-verification-kit)
 (CC BY 4.0); the other used Gemma 31B's own successful runs. No training data was written by another AI model.
-
-## Reproducing
-
-1. Join the competition; put its data in `data/agent/` and the harness wheels in `data/harness/` (git-ignored).
-2. Offline checks (Python 3.12+): `sh tools/setup_harness_venv.sh`, then the tests in `analysis/`, `notebooks/`, `training/`.
-3. Build and run an experiment on Kaggle: `python notebooks/build_notebooks.py --arm e10`, then `kaggle kernels push -p notebooks/e10`.
-4. Analyse a run: `python analysis/analyze_traces.py <run>/results`, then `python analysis/compare.py <arm> --ref <arm>`.
 
 ## License
 
