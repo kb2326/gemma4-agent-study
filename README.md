@@ -5,8 +5,7 @@ My entry to Google's Kaggle [Gemma 4 Developer Agent Competition](https://www.ka
 (Sept-Dec 2026, 7,238 teams): configure a Gemma 4 agent (prompts, tools, budgets, sampling, skills and LoRA adapters,
 inside a fixed harness) that fixes real Python bugs offline, graded by hidden tests.
 
-- **Article:** *Engineering an AI coding agent under pre-registered tests* — [Medium link to add] ·
-  source in [`docs/articles/medium-draft.md`](docs/articles/medium-draft.md)
+- **Article:** *Engineering an AI coding agent under pre-registered tests* — [Medium link to add]
 - **Paper (research track):** *Asking vs. Adding a Stage* — [kb2326/gemma4-ask-or-enforce](https://github.com/kb2326/gemma4-ask-or-enforce)
 - **Every prediction, gate and result, in order:** [`docs/superpowers/specs/2026-10-18-experiment-plan-design.md`](docs/superpowers/specs/2026-10-18-experiment-plan-design.md)
 - **Short summary of everything learned:** [`docs/knowledge-wrap.md`](docs/knowledge-wrap.md)
@@ -36,18 +35,21 @@ making the grader pass unfixed bugs, as the winners' own write-up explains.
 | Output cap 16,384 → 8,192 tokens | context crashes 1-4 per run → 0 | removed a failure |
 | 8 min / 28 calls / 240 s per command | runs failed without any edit 9-12 → 5 | removed a failure |
 | Code-graph tools removed | no measurable change in solves | removed a server-freeze risk |
-| Placeholder LoRA removed | generation 14% faster (39.4 vs 33.9 tok/s) | removed a slowdown |
+| Placeholder LoRA removed | it had slowed generation by about 14% (33.9 vs 39.4 tok/s) | removed a slowdown |
 
 None changed solves beyond the noise on its own; together, practice solves went from 11-12 to 16 of 30 (single runs).
 Not kept: prompt rewrites, helper agents, file hints, thinking budget changes, stripping earlier thinking (16 → 9).
 
 ## The small model (E4B)
 
-Five attempts, none beat the plain model (5 of 30): a prompt rule (ignored), Google's sampling (tied on the
-leaderboard), a checker helper (3), an adapter on public data (6, 3× slower), and thinking settings (4 and 4).
-The careful one, **S1v2**, trained an adapter on 31B's successful runs in the exact competition format (within 1% of
+Six attempts, none beat the plain model (5 of 30): a prompt rule (ignored), Google's sampling (tied on the
+leaderboard), a checker helper (3), an adapter on public data (6, 3× slower), thinking settings (4 and 4), and a
+second adapter on matched data. That careful one, **S1v2**, trained an adapter on 31B's successful runs in the exact competition format (within 1% of
 the real input length, Google's recipe, two strengths, ₹217 on a rented A100). Both strengths failed a pre-registered
-speed check: 2.2× slower per step, 6 of 8 attempts out of time or calls. Design and results:
+speed check: 2.2× slower per step, 6 of 8 attempts out of time or calls.
+
+The likely limit: across five runs on the same 30 bugs, each run solved 3-5, but 10 different bugs were solved at
+least once. The model can sometimes write a correct fix, but has no reliable way to tell which attempt is right. Design and results:
 [`docs/superpowers/specs/2026-11-15-s1v2-lora-design.md`](docs/superpowers/specs/2026-11-15-s1v2-lora-design.md).
 
 ## What is (and is not) in this repository
@@ -66,7 +68,7 @@ LoRA data credit: S1 used the public
 | Path | What it is |
 |---|---|
 | `docs/superpowers/specs/` | The experiment plan and design docs: every prediction, gate, amendment and result |
-| `docs/articles/` | The article, its figures (`make_figures.py`), sources, and the review that checked it |
+| `docs/articles/` | The article's figures (`make_figures.py`, `img/`) and the sources for its outside claims |
 | `docs/knowledge-wrap.md` | One-page summary of everything learned |
 | `experiments/<run>/results.csv`, `trace_stats.csv` | Per-task outcomes and transcript measurements |
 | `analysis/` | Transcript measurements and paired statistics, each with tests |
