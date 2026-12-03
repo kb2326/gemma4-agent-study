@@ -148,6 +148,8 @@ The owner chose A, with C as an optional follow-up (2026-11-15).
   Same data, same seed, same everything else.
 - **Loop check (Kaggle, before the real test):** run each adapter on the same 8 practice30 bugs. These are training
   bugs, so solves are not counted. Measure only:
+  *(Correction 2026-12-03: the 8 bugs are practice30 bugs the adapters did not train on; none of them is among the 15
+  training bugs in `data/s1v2/data_report.json`. Solves were still not counted, as locked.)*
   - harness-limit endings (session timeout, turn limit, tool budget, no submit);
   - mean agent time against S0's on the same 8 bugs;
   - repeated identical calls.

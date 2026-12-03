@@ -67,7 +67,7 @@ The bar: a reader who knows ML research should see a careful empirical study, no
   results. Report predictions that failed alongside those that held.
 - **Limitations section, written plainly.** n = 30 practice bugs (power only for large effects); one run per arm
   for most experiments; the hidden set's projects differ from practice; the 58-bug test-set error and how it was
-  caught; the local 60-turn cap not applied; loop-check bugs were training bugs (solves not counted by design).
+  caught; the local 60-turn cap not applied; loop-check bugs were practice bugs the adapters had not trained on (solves not counted by design; none solved).
 - **Place it in the literature.** Compare with SWE-Gym (491 trajectories, 7B 10.6%), SWE-Lego (18k trajectories,
   full fine-tune), the DAgger-for-agents paper, and other teams' public reports. Our result is consistent with
   "data scale dominates; small-data distillation copies style". Cite, do not overclaim novelty.

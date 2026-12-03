@@ -1786,6 +1786,9 @@ training on E4B's own successes (negative in SWE-Gym and for other teams); skill
     run out at about 30 calls. Not the 500-turn loop of S1 (only b on fastapi_14986 ran long: 359 model calls).
     The adapter copies 31B's longer thinking style, which E4B cannot afford inside the time limit.
   - Even on these training bugs neither adapter solved one (S0 also 0); solves were not counted by design.
+  - **Correction 2026-12-03:** the 8 loop-check bugs were *not* training bugs. Checked against
+    `data/s1v2/data_report.json`: the adapters trained on 15 practice30 bugs, and none of the 8 is among them (as the
+    plan intended: "so they are not training bugs", plans/2026-11-15-s1v2-lora.md). Verdict unchanged.
   - **Correction 2026-11-23 (Goldfish review of the article):** "copies 31B's longer thinking style" above is not
     supported. The 31B teacher writes about 254-341 output tokens per step (E8 study, E10); the adapters wrote 933 and
     941, about 3× more, and tool errors and repeats rose. The verdict stands; the mechanism is unknown.

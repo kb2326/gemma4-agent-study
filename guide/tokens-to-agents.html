@@ -1220,7 +1220,7 @@ labels:  -100 -100 -100 ...     ids ids ids ...   -100 -100 ...     ids ids ids 
 
   <h3>6 · Two strengths, chosen by a loop check</h3>
   <p>Scale 2 is Google's advice, but on this competition two earlier scale-2 adapters went badly (one looped and scored 0). Both were trained on other projects, so the warning is suggestive, not proof. So we train <b>two</b> adapters in the same session, identical except for strength: <b>S1v2-a</b> (scale 2) and <b>S1v2-b</b> (scale 1).</p>
-  <p>Before the real test, each runs on the same 8 practice bugs. These are training bugs, so solves do not count. We measure only safety: runs ending on a harness limit, mean time, and repeated identical calls. The rule, locked before training:</p>
+  <p>Before the real test, each runs on the same 8 practice bugs the adapters did not train on. Solves do not count here; we measure only safety: runs ending on a harness limit, mean time, and repeated identical calls. The rule, locked before training:</p>
   <div class="flow">
     <div class="box">S1v2-a (scale 2)<small>0 limit endings and time ≤ 1.5 × S0?</small></div><span class="arr">→ no →</span>
     <div class="box">S1v2-b (scale 1)<small>same rule?</small></div><span class="arr">→ no →</span>
